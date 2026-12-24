@@ -148,6 +148,8 @@ Verification before the protocol freeze (local, Python 3.12.13, `uv run --locked
 
 Defects found by these runs and fixed before the freeze: the oracle read validity one tick early; scenario identifiers revealed the outcome and change kind; the change was scheduled by call count rather than relative to the first write.
 
+Held-out execution (25 December 2026): seven scripted policies and six LLM configurations, each over 288 scenarios, with zero API errors, budget exhaustions or invalid tool calls; 10.0M input and 0.27M output tokens. Results, transcripts and contrasts are in [results/recovery-study](../results/recovery-study/README.md). One configuration was rerun after a client fix (see the protocol's deviations). The paper tables are generated from these files by `paper/make_tables.py`. The PDF build has not been verified locally because the LaTeX engine could not download its package bundle.
+
 Limits: the environment is a single synthetic ERP with an instant, truthful approver. Scripted-policy isolation is by convention, while LLM isolation is the API boundary. Held-out results do not exist until committed under `results/recovery-study/`.
 
 ## Relationship to the full plan

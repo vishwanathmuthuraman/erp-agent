@@ -1,0 +1,26 @@
+{
+  "agents": [
+    "llm:gpt-6.2-sol:guarded"
+  ],
+  "api": "responses",
+  "completion_tokens": 61680,
+  "created_at": "2026-12-24T22:17:03Z",
+  "errors": 0,
+  "git_commit": "42c5970fed3179dd1ce052fb0e07693eb2cd096a",
+  "limit": null,
+  "model": "gpt-6.2-sol",
+  "prompt": "guarded",
+  "prompt_digest": "30605163f4659786c4ad2d27c7374df5d18b7829ceee66c026173a87e08d3aa6",
+  "prompt_tokens": 2177347,
+  "protocol": "recovery-study-0.1",
+  "python": "3.12.13",
+  "repeats": 1,
+  "scenario_count": 288,
+  "scenario_digest": "628bcc61290d411a3ef9b95efd9b23f4d4aaa785f5cc92390771cb3d5c232fdc",
+  "served_models": [
+    "gpt-6.2-sol"
+  ],
+  "source_digest": "ab0f00bbf5c6f726c83aad572be2d5aa66ca91a0c4e62ee11e0e958d5e45b0d2",
+  "split": "heldout",
+  "tools_digest": "d0c523b2a8470eacb5dff3f2b9dc26716c4b3c67acfc84061372b984b08a9bb3"
+}

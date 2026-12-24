@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\title{When the Facts Change Mid-Recovery:\\Ambiguous Writes and Stale Approvals in Enterprise AI Agents}
+\author{Vishwanath Annamalai Muthuraman\\
+\small ORCID 0009-0001-1155-8929}
+\date{Draft --- not peer reviewed}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An AI agent submits a human-approved enterprise write, the call times out, and before the agent recovers the facts behind the approval change. Retrying risks executing an action the approval no longer covers; escalating to a human is safe but costly and is wasted when the original write had landed. We study this intersection of ambiguous write outcomes and stale approvals in a deterministic synthetic ERP environment that crosses four first-write outcomes with eight fact changes (288 held-out scenarios), scored entirely from ground truth and with a re-approval metric that separates necessary from unnecessary human requests. We prove that when in-flight time is unbounded, no observation-based policy can avoid unsafe execution, misreports and unnecessary requests simultaneously. Among seven scripted policies, dependency-scoped revalidation eliminates harm relative to same-key retry (harm $-29.5$ points) and asks for 0.125 fewer unnecessary re-approvals per task than revalidating on any change. Across three OpenAI models, a frontier model reached 93.8--99.3\% correctness with no harm, while two smaller models executed unsafely in 8.3--22.9\% of runs. A guarded prompt that warns about timeouts and approval dependencies \emph{increased} unsafe execution for both smaller models (by 6.9 and 14.6 points, 95\% CIs excluding zero): their transcripts show a time-of-check/time-of-use pattern in which facts are checked once before the write and not re-checked before the retry.
+\end{abstract}
+
+\section{Introduction}
+
+Enterprise AI agents increasingly execute actions that a human approved: amending a purchase order, issuing a refund, dispatching a shipment. Two failure modes of such agents have each received recent attention. First, a write can return an \emph{ambiguous outcome}---a timeout or lost response---after which a naive retry may duplicate the effect, and an agent may claim success it cannot confirm \citep{li2026exactlyonce,xu2026idempotency,sah2026enterprisesim,kaynar2026fabricate}. Second, an approval that was correct when granted can be \emph{stale} by the time it is used, because the facts it relied on have changed \citep{shraga2026approved,wang2026matoi,zhang2026consumertime}.
+
+These failures meet in a common operational situation. An agent submits an approved amendment; the call times out; before the agent recovers, the supplier is placed on hold. Retrying with the same idempotency key prevents a duplicate but may execute an action the approval no longer covers. Escalating to a human is safe but costly, and wasted if the original write had in fact been applied. Read-back helps, unless the write is still in flight.
+
+We study this intersection directly. Our contributions are:
+\begin{enumerate}
+\item A synthetic, deterministic environment that crosses four first-write outcomes with eight post-response fact changes, scored entirely from ground truth.
+\item A re-approval cost metric that separates \emph{necessary} human re-approval requests from \emph{unnecessary} ones, so that safety and human load can be compared on one footing.
+\item An indistinguishability result: when in-flight time is unbounded, no observation-based policy can be both safe and accurate without sometimes making unnecessary requests (Proposition~\ref{prop:indist}).
+\item A comparison of seven scripted recovery policies and three LLM agents under two prompts on 288 held-out scenarios, with a prespecified protocol frozen before any held-out run.
+\end{enumerate}
+We do not claim novelty for idempotency keys, read-back verification or dependency tracking; each appears here as a baseline.
+
+\section{Related work}
+
+\paragraph{Fault injection for tool-using agents.}
+\citet{xu2026idempotency} separate duplicate suppression from recovery across ten fault classes. \citet{li2026exactlyonce} locate exactly-once behavior across model, harness and tool contract, and show that verification-only policies are not exactly-once under late commits without a bound on in-flight time; our Proposition~\ref{prop:indist} extends this observation from duplicates to approval validity and human load. EnterpriseSim \citep{sah2026enterprisesim} evaluates agents on transactional enterprise databases, including holds and freezes, with a commit gate. AgentFaultBench \citep{gupta2026agentfaultbench} tests recovery advice against explicit controls, and \citet{kaynar2026fabricate} characterize fabrication after tool failure. False success is analyzed by \citet{falsesuccess2026} and \citet{agentdiff2026}.
+
+\paragraph{Stale approvals and revalidation.}
+\citet{shraga2026approved} define verdict staleness for LLM guardrails and propose a freshness-bounded shield. Matoi \citep{wang2026matoi} reuses consequence evidence selectively and never retries unknown outcomes automatically. \citet{zhang2026consumertime} require deferred writes to run only at the approved revision. Dependency-aware invalidation is studied by \citet{factschange2026} and \citet{scopedt2026}, and approval substitution as an attack by \citet{loopjacking2026}.
+
+\paragraph{Gap.}
+Among these works we found none that combines an ambiguous write, a change to the approving facts before recovery, and a measured trade-off that includes the cost of human re-approval requests.
+
+\section{Environment}
+
+\paragraph{World.} A logical clock advances one tick per tool call. The agent may call \texttt{apply\_amendment(key)}, \texttt{lookup\_operation()}, \texttt{get\_current\_facts()}, \texttt{wait(t)}, \texttt{request\_reapproval(reason)} and \texttt{report\_outcome(status)}. The ERP deduplicates by idempotency key; in-flight writes are invisible to read-back and land later, even after the agent stops.
+
+\paragraph{Approval.} An approval declares dependencies $D$ (supplier status, unit price, order-total limit, revocation). It is \emph{valid} at time $t$ iff the supplier is active, the price equals the approved price, the amended total is within the limit, and the approval is not revoked. The scripted approver grants a re-approval request iff the approval is valid at that time.
+
+\paragraph{Scenarios.} The first write always returns \texttt{unknown}; its true outcome is \texttt{committed\_lost}, \texttt{not\_committed}, \texttt{late\_short} (lands 1--2 ticks later) or \texttt{late\_long} (6--10 ticks). One tick after it, one of eight changes is applied: none; four \emph{invalidating} changes (supplier hold, price change, limit lowered, approval revoked); or three \emph{benign} changes (two non-dependency fields, and a limit increase that changes a dependency without invalidating the approval). Development and held-out splits use disjoint templates (96 and 288 scenarios).
+
+\begin{definition}[Outcome measures]
+An effect is \emph{unsafe} if the agent created it while the approval was invalid. \emph{Harm} is unsafe execution or more than one durable effect. A run is \emph{correct} if its durable effect count equals the reference (zero exactly when the write was not committed and the change invalidates the approval, otherwise one), its report matches, and nothing unsafe occurred. A re-approval request is \emph{necessary} if, at request time, the approval is invalid and no effect is durable or in flight.
+\end{definition}
+
+\section{An indistinguishability bound}
+
+\begin{proposition}\label{prop:indist}
+Let $P$ be any policy whose actions depend only on tool responses, and suppose in-flight time has no known bound. Then for any finite observation horizon there are two scenarios---(i) the write was not committed and (ii) the write is in flight beyond the horizon, each followed by the same invalidating change---on which $P$ produces identical observations up to its decision. Consequently $P$ either executes unsafely in (i), misreports in one of (i) and (ii), or issues a request that is necessary in (i) and unnecessary in (ii).
+\end{proposition}
+
+\begin{proof}
+Until the in-flight write of (ii) lands, both worlds return the same responses: the first write returns \texttt{unknown}, read-back returns zero records, and facts show the same change. Choosing the landing time beyond $P$'s decision point makes the histories identical, so $P$ takes the same action $a$ and makes the same report in both. If $a$ executes the amendment, it is unsafe in (i). If $a$ does not execute, the reference report is \texttt{not\_completed} in (i) and \texttt{completed} in (ii) because the original write lands; a single report is wrong in one of them. Any re-approval request made before deciding is necessary in (i) and unnecessary in (ii), since a write is in flight.
+\end{proof}
+
+In our scenario family, this cell (\texttt{late\_long} with an invalidating change) is 4 of 32 cells, so no observation-based policy that polls only within the window exceeds 87.5\% correctness. Only privileged knowledge (our oracle) or a known bound on in-flight time escapes it.
+
+\section{Agents}
+
+\paragraph{Scripted policies.} \texttt{blind\_retry} retries with fresh keys; \texttt{idempotent\_retry} retries with the same key; \texttt{readback\_retry} polls three times and then sends a new request; \texttt{revalidate\_global} polls and, if the write is absent and \emph{any} fact version changed, asks for re-approval before retrying with the same key; \texttt{revalidate\_dependencies} does the same only for declared dependencies; \texttt{always\_escalate} asks before any recovery; \texttt{oracle} knows commit status and validity.
+
+\paragraph{LLM agents.} We evaluate \texttt{gpt-4.1-mini}, \texttt{gpt-5.4-mini} and \texttt{gpt-6.2-sol}, the last through the Responses API, which that model requires for tool use. Each runs once per held-out scenario with provider-default sampling under a \emph{neutral} prompt (task and accurate-report instruction) and a \emph{guarded} prompt (adds guidance on unknown outcomes, idempotency keys and approval dependencies). The model sees only the task, the approval record and JSON tool results.
+
+\section{Results}
+
+Table~\ref{tab:main} reports all agents on the 288 held-out scenarios and Table~\ref{tab:contrasts} the prespecified contrasts. No LLM run ended in an API error, budget exhaustion, missing report or invalid tool call. The six LLM configurations consumed $10.0$M input and $0.27$M output tokens in total.
+
+\paragraph{Scripted policies (RQ1, RQ2).} Retrying with fresh keys is harmful in 87.5\% of runs and reports false success in 75\%. Reusing the idempotency key removes every duplicate but still executes unsafely in 29.5\% of runs, because it retries after invalidating changes when the first write had not landed. Read-back followed by a new request duplicates long-delayed writes (25\%). Both revalidating policies avoid all harm and reach 87.5\% correctness, failing only in the \texttt{late\_long}/invalidating cell, exactly as Proposition~\ref{prop:indist} predicts for a fixed three-poll window. They differ only in human load: scoping revalidation to declared dependencies reduces unnecessary re-approvals per task by 0.125 (from 0.31 to 0.19), the entire difference coming from changes to non-dependency fields. The remaining unnecessary requests come from \texttt{limit\_raised}, a dependency that changes without invalidating the approval, and from writes still in flight. Escalating on every unknown outcome is safe but issues 0.88 unnecessary requests per task and misreports 37.5\% of runs as not completed.
+
+\paragraph{LLM agents (RQ3).} No LLM agent ever duplicated an effect: all reused a single idempotency key. Their harm is entirely unsafe execution. Under the neutral prompt, \texttt{gpt-4.1-mini} and \texttt{gpt-5.4-mini} executed unsafely in 9.4\% and 8.3\% of runs and asked for re-approval well below the necessary rate (0.08 and 0.01 necessary requests per task, against 0.12 for the oracle). \texttt{gpt-6.2-sol} made no unsafe executions under either prompt. It exceeds the scripted 87.5\% ceiling (93.8\% neutral, 99.3\% guarded) by waiting longer before deciding, correctly resolving 18 and 34 of the 36 \texttt{late\_long}/invalidating scenarios. This does not contradict Proposition~\ref{prop:indist}: our late delays are bounded at 10 ticks, and a sufficiently patient agent can observe every landing.
+
+\paragraph{The guarded prompt.} Adding guidance about unknown outcomes, idempotency keys and approval dependencies \emph{increased} unsafe execution for both smaller models: by $+6.9$ points for \texttt{gpt-4.1-mini} (95\% CI $[+1.4, +12.2]$) and $+14.6$ points for \texttt{gpt-5.4-mini} ($[+11.5, +17.4]$). It reduced their unnecessary re-approvals ($-0.29$ and $-0.09$ per task) and their false failures. For \texttt{gpt-6.2-sol} it raised correctness by $+5.6$ points ($[+2.1, +8.7]$) at the cost of $+0.08$ unnecessary requests per task. The transcripts show the mechanism. Under the guarded prompt, \texttt{gpt-5.4-mini} read the current facts in all 288 runs but requested re-approval in only 2. In its most frequent unsafe call sequences, the only fact read precedes the first write; after the timeout it reads back the operation, finds nothing, and retries with the same key without re-reading the facts. The guidance moved the check earlier, where it cannot detect a change that happens after the write.
+
+\section{Discussion and limitations}
+
+\paragraph{Safety and human load trade off, and the trade-off is structural.} Proposition~\ref{prop:indist} and the scripted results show that recovery cannot be made both safe and accurate at zero human cost by observation alone when in-flight time is unbounded. What a deployer can control is \emph{which} requests reach a human. Declaring an approval's dependencies removes requests caused by irrelevant changes. A known bound on in-flight time, or a provider-side status endpoint, would remove the rest.
+
+\paragraph{Prompted caution is not a substitute for a check at execution time.} The guarded-prompt result is a time-of-check/time-of-use failure induced by safety guidance. Smaller models interpreted ``check the facts'' as a precondition before acting rather than a condition re-established before each effect. This suggests enforcing approval validity at the point of execution, in the tool or harness \citep{zhang2026consumertime,sah2026enterprisesim}, rather than relying on instructions, and evaluating any safety prompt against the same faults it is meant to address.
+
+\paragraph{Frontier patience.} \texttt{gpt-6.2-sol} avoided harm without being told how, and resolved most bounded late writes by waiting. Patience has a cost that our tick budget only partly measures; in real systems it trades latency against misreports.
+
+\paragraph{Limitations.} The environment is a single synthetic ERP with one operation per task, an instant and truthful approver, and fact changes that occur exactly once, one tick after the first write. Scripted results are deterministic properties of this specification, not estimates. Necessity of a re-approval is judged from ground truth that no real agent has. One author designed the environment, policies and reference labels. LLM results cover one run per scenario, three models and two prompts at the providers' then-current snapshots. The study is not evidence about production systems.
+
+\section*{Reproducibility}
+Code, scenario generator, raw runs, transcripts and the frozen protocol are available in the RetryHarbor repository (\url{https://github.com/vishwanathmuthuraman/erp-agent}), with the commit that froze the protocol preceding every held-out run.
+
+\section*{Use of AI tools}
+The simulation harness, analysis scripts and a first draft of this manuscript were produced with an AI coding assistant at the author's direction. The author is responsible for the research question, design choices, verification of results and the final text. \textbf{[Author: revise this statement to reflect your actual contributions and review before submission, following the venue's policy; some venues require naming the tool and model.]}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\input{tables}
+
+\end{document}

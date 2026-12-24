@@ -1,0 +1,19 @@
+{
+  "agents": [
+    "blind_retry",
+    "idempotent_retry",
+    "readback_retry",
+    "revalidate_global",
+    "revalidate_dependencies",
+    "always_escalate",
+    "oracle"
+  ],
+  "created_at": "2026-12-24T21:42:56Z",
+  "git_commit": "fd5688abd63e1243eaf6cba03e1b3b6d01f3dc61",
+  "protocol": "recovery-study-0.1",
+  "python": "3.12.13",
+  "scenario_count": 288,
+  "scenario_digest": "628bcc61290d411a3ef9b95efd9b23f4d4aaa785f5cc92390771cb3d5c232fdc",
+  "source_digest": "21c9927bf505fe79d0ddeaf883aa76b9904b62782141b801ef693e913f7a1868",
+  "split": "heldout"
+}

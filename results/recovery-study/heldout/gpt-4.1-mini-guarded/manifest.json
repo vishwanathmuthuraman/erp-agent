@@ -1,0 +1,26 @@
+{
+  "agents": [
+    "llm:gpt-4.1-mini:guarded"
+  ],
+  "api": "chat",
+  "completion_tokens": 32062,
+  "created_at": "2026-12-24T21:50:31Z",
+  "errors": 0,
+  "git_commit": "fd5688abd63e1243eaf6cba03e1b3b6d01f3dc61",
+  "limit": null,
+  "model": "gpt-4.1-mini",
+  "prompt": "guarded",
+  "prompt_digest": "30605163f4659786c4ad2d27c7374df5d18b7829ceee66c026173a87e08d3aa6",
+  "prompt_tokens": 1374500,
+  "protocol": "recovery-study-0.1",
+  "python": "3.12.13",
+  "repeats": 1,
+  "scenario_count": 288,
+  "scenario_digest": "628bcc61290d411a3ef9b95efd9b23f4d4aaa785f5cc92390771cb3d5c232fdc",
+  "served_models": [
+    "gpt-4.1-mini-2025-04-14"
+  ],
+  "source_digest": "21c9927bf505fe79d0ddeaf883aa76b9904b62782141b801ef693e913f7a1868",
+  "split": "heldout",
+  "tools_digest": "d0c523b2a8470eacb5dff3f2b9dc26716c4b3c67acfc84061372b984b08a9bb3"
+}
