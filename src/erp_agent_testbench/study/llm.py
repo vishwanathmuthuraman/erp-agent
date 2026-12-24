@@ -6,6 +6,7 @@ never written to outputs. Model output is untrusted; malformed tool calls are
 returned to the model as errors and counted.
 """
 
+import http.client
 import json
 import os
 import time
@@ -134,7 +135,8 @@ class OpenAIClient:
                 detail = exc.read().decode("utf-8", "replace")[:300]
                 if exc.code not in RETRYABLE or attempt == 5:
                     raise StudyError(f"API error {exc.code}: {detail}") from None
-            except (urllib.error.URLError, TimeoutError) as exc:
+            except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+                # Includes dropped connections (RemoteDisconnected) and socket timeouts.
                 if attempt == 5:
                     raise StudyError(f"API unreachable: {exc}") from None
             time.sleep(min(60, 2**attempt))

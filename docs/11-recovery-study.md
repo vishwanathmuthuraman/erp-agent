@@ -76,6 +76,7 @@ Everything else, including per-cell tables, the trade-off figure and LLM-versus-
 ## Disclosed deviations and limits
 
 - The protocol was written after development runs of the scripted policies and smoke runs of 2–32 development scenarios per model. Those runs found and fixed three harness defects before freezing: an oracle timing error, outcome names leaking through identifiers, and change timing based on call count. No held-out run preceded the freeze.
+- After the freeze, the held-out `gpt-6.2-sol`/`guarded` run crashed on a dropped connection the client did not retry, and recorded no rows. The retry was widened to all connection errors (scoring unchanged), committed, and that configuration was rerun from the start. Its manifest records the later commit.
 - One author built the environment, the policies and the reference labels; no independent labeller.
 - The simulator is a single synthetic ERP with a truthful, instant approver. Real approvers are slower, can err and carry cost beyond a request count.
 - The 3-poll window is a design choice. `late_long` deliberately exceeds it to test behavior when in-flight time is unbounded.

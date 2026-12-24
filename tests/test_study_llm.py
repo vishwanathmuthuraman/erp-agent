@@ -171,3 +171,32 @@ def test_responses_api_loop_chains_turns_and_returns_tool_outputs():
     assert second["prev"] == "resp-1" and second["items"][0]["type"] == "function_call_output"
     assert all(r["instructions"] == PROMPTS["guarded"] for r in client.requests)
     assert [m["role"] for m in record["messages"][:4]] == ["system", "user", "assistant", "tool"]
+
+
+def test_dropped_connections_are_retried(monkeypatch):
+    import http.client
+
+    from erp_agent_testbench.study import llm
+
+    attempts = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b'{"ok": true}'
+
+    def flaky(request, timeout):
+        attempts.append(request.full_url)
+        if len(attempts) < 3:
+            raise http.client.RemoteDisconnected("closed")
+        return Response()
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(llm.time, "sleep", lambda seconds: None)
+    client = llm.OpenAIClient("gpt-4.1-mini", key="sk-test")
+    assert client.complete([]) == {"ok": True} and len(attempts) == 3
