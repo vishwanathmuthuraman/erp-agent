@@ -18,7 +18,7 @@ erp-bench = "erp_agent_testbench.cli:main"
 dev = ["pytest==9.1.1", "ruff==0.16.6", "Markdown==3.10.3"]
 
 [tool.setuptools]
-packages = ["erp_agent_testbench", "erp_agent_testbench.schemas"]
+packages = ["erp_agent_testbench", "erp_agent_testbench.schemas", "erp_agent_testbench.study"]
 package-dir = {"erp_agent_testbench" = "src/erp_agent_testbench", "erp_agent_testbench.schemas" = "schemas"}
 
 [tool.setuptools.package-data]
