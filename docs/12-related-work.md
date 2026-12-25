@@ -1,6 +1,6 @@
 # 12 — Related work for the recovery study
 
-Status: literature screen of December 2026 arXiv preprints, most not peer reviewed. Some sections of two papers were read only in summary (marked). Citations must be rechecked against the papers before publication.
+Status: non-systematic literature screen of arXiv preprints, most not peer reviewed, updated 25 December 2026. Some sections of two papers were read only in summary (marked). Titles and author lists in `paper/references.bib` were checked against arXiv on that date. For the papers added in that update, *Permission to Retry* was read in most sections; the others were read as abstracts and selected passages.
 
 ## Fault injection and recovery for tool-using agents
 
@@ -11,8 +11,10 @@ Status: literature screen of December 2026 arXiv preprints, most not peer review
 | [EnterpriseSim (2612.01881)](https://arxiv.org/abs/2612.01881) | PostgreSQL enterprise gym; post-commit timeouts, concurrent workers, holds and freezes; a commit gate. |
 | [AgentFaultBench (2611.20711)](https://arxiv.org/abs/2611.20711) | Recovery advice against explicit controls on GitLab; includes permission revoked after commit. |
 | [When Tools Fail, Agents Fabricate (2611.28341)](https://arxiv.org/abs/2611.28341) | Fabrication after tool faults; verification-first monitor. |
-| [From Confident Closing to Silent Failure (2606.09863)](https://arxiv.org/abs/2606.09863) | False success as a share of agent failures on tau2-bench. |
+| [From Confident Closing to Silent Failure (2606.09863)](https://arxiv.org/abs/2606.09863) | False success as a share of agent failures on tau2-bench and AppWorld. |
 | [Agent-Diff (2602.11224)](https://arxiv.org/abs/2602.11224) | State-diff evaluation of enterprise API tasks; outcome hallucination. |
+| [Safe Continuation in LLM Agents (2612.02524)](https://arxiv.org/abs/2612.02524) | Formalizes operational ambiguity: histories that look identical to the agent but need incompatible continuations. |
+| [Verified Tool Calls (2608.02645)](https://arxiv.org/abs/2608.02645) | Verify-before-retry wrapper with idempotency keys for non-atomic failures. |
 
 ## Approval staleness and revalidation
 
@@ -24,13 +26,25 @@ Status: literature screen of December 2026 arXiv preprints, most not peer review
 | [Loopjacking (2609.21081)](https://arxiv.org/abs/2609.21081) | Approve one operation, execute another: an attack framing. |
 | [When Facts Change, Which Decisions Break? (2611.19859)](https://arxiv.org/abs/2611.19859) | Dependency-aware context graphs and review cost. |
 | [SCOPE-DT (2611.38064)](https://arxiv.org/abs/2611.38064) | Dependency-scoped permit invalidation against a global epoch baseline. |
+| [Temporary Authority, Permanent Effects (2607.10487)](https://arxiv.org/abs/2607.10487) | Commit-time authorization; five models mostly complete unauthorized effects when nothing signals that authority changed. |
+| [Stale Does Not Mean Unsafe (2609.29522)](https://arxiv.org/abs/2609.29522) | Version guards block many benign changes; guards on the safety condition itself do not. |
+
+## Ambiguous writes and changed authority together
+
+| Work | What it covers |
+|---|---|
+| [Permission to Retry (2610.31916)](https://arxiv.org/abs/2610.31916) | **Closest study.** Crosses authority changes with uncertain outcomes on LangGraph and Temporal. Scripted policies only; recovery is deliberately isolated from language-model behavior. |
+| [AID-Guard (2608.21159)](https://arxiv.org/abs/2608.21159) | Protocol that keeps one approval use reserved through ambiguity, retry and recovery. |
+| [CapLease (2608.01710)](https://arxiv.org/abs/2608.01710) | Durable authorization state so that one approval is not consumed twice. |
 
 ## Position of this study
 
-In the eight papers read in detail, we found no study combining all three of the following:
+**Correction (25 December 2026).** An earlier version of this page, and of the paper draft, said that no study found had combined an ambiguous write with a change to the approving facts. That was wrong: *Permission to Retry* (October 2026) combines them for scripted policies.
 
-1. an ambiguous write outcome;
-2. a change, before recovery, to the facts a human approval relied on;
-3. a measured trade-off between unsafe execution, duplicate effects, misreports **and unnecessary human re-approval requests**.
+The narrower position is that we found no earlier study that measures, for **language-model agents** facing both problems at once, all of the following:
 
-The study does not claim novelty for dependency tracking, idempotency keys or read-back verification; each is prior art used here as a baseline. Its contribution, if the results hold, is the combined failure model, a re-approval cost metric that separates necessary from unnecessary requests, and the comparison between scripted policies and LLM agents on that trade-off. This position must be rechecked against new work before submission.
+1. unsafe execution, duplicate effects and misreports;
+2. necessary and unnecessary human re-approval requests;
+3. whether explicit recovery guidance in the prompt improves behavior.
+
+The study does not claim novelty for dependency tracking, idempotency keys, read-back verification or approval freshness; each is prior art used here as a baseline. The indistinguishability argument is close to results in 2609.29095 and 2612.02524. This position must be rechecked against new work before submission.
