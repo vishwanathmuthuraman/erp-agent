@@ -1,0 +1,98 @@
+{
+  "dependency_vs_global_unnecessary": {
+    "ci95": [
+      -0.125,
+      -0.125
+    ],
+    "estimate": -0.125,
+    "pairs": 288
+  },
+  "dependency_vs_idempotent_correct": {
+    "ci95": [
+      0.1597222222222222,
+      0.18055555555555555
+    ],
+    "estimate": 0.1701388888888889,
+    "pairs": 288
+  },
+  "dependency_vs_idempotent_harm": {
+    "ci95": [
+      -0.3055555555555556,
+      -0.2847222222222222
+    ],
+    "estimate": -0.2951388888888889,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-4.1-mini:harm": {
+    "ci95": [
+      0.013888888888888888,
+      0.12152777777777778
+    ],
+    "estimate": 0.06944444444444445,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-4.1-mini:reapprovals_unnecessary": {
+    "ci95": [
+      -0.3472222222222222,
+      -0.21875
+    ],
+    "estimate": -0.2847222222222222,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-4.1-mini:task_correct": {
+    "ci95": [
+      0.052083333333333336,
+      0.13194444444444445
+    ],
+    "estimate": 0.09027777777777778,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-5.4-mini:harm": {
+    "ci95": [
+      0.11458333333333333,
+      0.1736111111111111
+    ],
+    "estimate": 0.14583333333333334,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-5.4-mini:reapprovals_unnecessary": {
+    "ci95": [
+      -0.11458333333333333,
+      -0.05555555555555555
+    ],
+    "estimate": -0.08680555555555555,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-5.4-mini:task_correct": {
+    "ci95": [
+      -0.052083333333333336,
+      0.03125
+    ],
+    "estimate": -0.013888888888888888,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-6.2-sol:harm": {
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "estimate": 0.0,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-6.2-sol:reapprovals_unnecessary": {
+    "ci95": [
+      0.059027777777777776,
+      0.09375
+    ],
+    "estimate": 0.0763888888888889,
+    "pairs": 288
+  },
+  "guarded_vs_neutral:gpt-6.2-sol:task_correct": {
+    "ci95": [
+      0.020833333333333332,
+      0.08680555555555555
+    ],
+    "estimate": 0.05555555555555555,
+    "pairs": 288
+  }
+}

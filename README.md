@@ -19,6 +19,14 @@ Define a simulated purchase-order interface, inject controlled faults, and disti
 
 **Stage: initial offline implementation.** Runnable Python components, synthetic demos and behavioral tests are available. The complete workflow, predictive/model evaluation and production product remain pending.
 
+## Current study: recovery when approval facts change
+
+An agent's approved write times out. Before it recovers, the facts behind the approval change: a supplier goes on hold, a price moves, or the approval is revoked. Should it retry, read back first, or go back to a human? The [study protocol](docs/11-recovery-study.md) compares seven scripted recovery policies and three LLM agents on unsafe execution, duplicate effects, misreports and **unnecessary human re-approval requests**. [Related work](docs/12-related-work.md) explains the gap it targets. Status: held-out results are in [`results/recovery-study/`](results/recovery-study/README.md), and a [paper draft](paper/README.md) is in progress (not peer reviewed). Headline result: dependency-scoped revalidation removed all harm in this environment, and a guarded safety prompt *increased* unsafe execution for two of three models.
+
+```sh
+uv run --locked python -m erp_agent_testbench.study run --split development --out /tmp/recovery-dev
+```
+
 This is the public research project previously called **ERP Agent Testbench**. The repository URL, Python package and CLI commands remain unchanged.
 
 ## Run the initial implementation

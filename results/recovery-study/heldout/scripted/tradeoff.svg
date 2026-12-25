@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="12">
+<title id="t">Harm versus unnecessary re-approvals (heldout split)</title>
+<desc id="d">Each point is one agent. Lower and further left is better. Harm is the share of runs with unsafe execution or duplicate effects.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="60" y1="360" x2="580" y2="360" stroke="#333"/>
+<line x1="60" y1="60" x2="60" y2="360" stroke="#333"/>
+<text x="52" y="364.0" text-anchor="end">0%</text><line x1="60" y1="360.0" x2="580" y2="360.0" stroke="#eee"/>
+<text x="52" y="304.0" text-anchor="end">20%</text><line x1="60" y1="300.0" x2="580" y2="300.0" stroke="#eee"/>
+<text x="52" y="244.0" text-anchor="end">40%</text><line x1="60" y1="240.0" x2="580" y2="240.0" stroke="#eee"/>
+<text x="52" y="184.0" text-anchor="end">60%</text><line x1="60" y1="180.0" x2="580" y2="180.0" stroke="#eee"/>
+<text x="52" y="124.0" text-anchor="end">80%</text><line x1="60" y1="120.0" x2="580" y2="120.0" stroke="#eee"/>
+<text x="52" y="64.0" text-anchor="end">100%</text><line x1="60" y1="60.0" x2="580" y2="60.0" stroke="#eee"/>
+<text x="60.0" y="378" text-anchor="middle">0.00</text>
+<text x="190.0" y="378" text-anchor="middle">0.25</text>
+<text x="320.0" y="378" text-anchor="middle">0.50</text>
+<text x="450.0" y="378" text-anchor="middle">0.75</text>
+<text x="580.0" y="378" text-anchor="middle">1.00</text>
+<text x="320.0" y="406" text-anchor="middle">Unnecessary re-approval requests per task</text>
+<text transform="translate(16 210.0) rotate(-90)" text-anchor="middle">Harm rate (unsafe or duplicate)</text>
+<circle cx="60.0" cy="97.5" r="5" fill="#1f5f99"/><text x="68.0" y="91.5">blind_retry</text>
+<circle cx="60.0" cy="271.5" r="5" fill="#1f5f99"/><text x="68.0" y="265.5">idempotent_retry</text>
+<circle cx="60.0" cy="247.5" r="5" fill="#1f5f99"/><text x="68.0" y="241.5">readback_retry</text>
+<circle cx="222.5" cy="360.0" r="5" fill="#1f5f99"/><text x="230.5" y="354.0">revalidate_global</text>
+<circle cx="157.5" cy="360.0" r="5" fill="#1f5f99"/><text x="165.5" y="354.0">revalidate_dependencies</text>
+<circle cx="515.0" cy="360.0" r="5" fill="#1f5f99"/><text x="523.0" y="354.0">always_escalate</text>
+<circle cx="60.0" cy="360.0" r="5" fill="#1f5f99"/><text x="68.0" y="354.0">oracle</text>
+</svg>

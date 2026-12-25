@@ -133,6 +133,25 @@ Verification used the local `uv run --locked` environment on the working tree ba
 
 Clean wheel verification was not repeated for this change.
 
+## Recovery-under-change study harness (protocol recovery-study-0.1)
+
+The new package `erp_agent_testbench.study` is described in the [protocol](11-recovery-study.md) and [ADR 0002](decisions/0002-recovery-study.md). It provides a tick-based synthetic ERP with lost, timed-out and late-landing writes; fact changes scheduled one tick after the first write; a truthful scripted approver; seven scripted policies; an LLM adapter for Chat Completions and the Responses API; ground-truth scoring; template-clustered bootstrap intervals; prespecified paired contrasts; and a hand-written SVG trade-off figure. It adds no runtime dependency and leaves the existing contracts and check suites unchanged.
+
+Verification before the protocol freeze (local, Python 3.12.13, `uv run --locked`):
+
+| Command | Actual result |
+|---|---|
+| `uv run --locked pytest -q` | **507 passed** (84 existing, 423 new; most of the new tests are a check on each of the 384 scenarios that its change class matches ground-truth validity). |
+| `uv run --locked ruff check src tests` and `ruff format --check src tests` | Passed. |
+| `python -m erp_agent_testbench.study run --split development` | Completed for all seven policies over 96 development scenarios. |
+| LLM smoke runs on the development split | `gpt-4.1-mini` (32 scenarios), `gpt-5.4-mini` and `gpt-6.2-sol` (2 each): zero API errors after adding the Responses client. |
+
+Defects found by these runs and fixed before the freeze: the oracle read validity one tick early; scenario identifiers revealed the outcome and change kind; the change was scheduled by call count rather than relative to the first write.
+
+Held-out execution (25 December 2026): seven scripted policies and six LLM configurations, each over 288 scenarios, with zero API errors, budget exhaustions or invalid tool calls; 10.0M input and 0.27M output tokens. Results, transcripts and contrasts are in [results/recovery-study](../results/recovery-study/README.md). One configuration was rerun after a client fix (see the protocol's deviations). The paper tables are generated from these files by `paper/make_tables.py`. The PDF build has not been verified locally because the LaTeX engine could not download its package bundle.
+
+Limits: the environment is a single synthetic ERP with an instant, truthful approver. Scripted-policy isolation is by convention, while LLM isolation is the API boundary. Held-out results do not exist until committed under `results/recovery-study/`.
+
 ## Relationship to the full plan
 
 M1, M2 and M4 have partial component evidence; M3 has one seeded duplicate-retry defect only. M5 remains pending. Packaging covers this slice of M6.
