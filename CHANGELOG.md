@@ -6,6 +6,7 @@ Notable changes to RetryHarbor, taken from the repository's commit history. No v
 
 ### 2026-12-25
 
+- Revise the paper: new title, corrected novelty claim and explanation of the guarded-prompt result, complete citations, figures, post hoc analyses and a PDF
 - Add citation metadata, changelog, security policy and code of conduct; enforce branch coverage in CI; correct outdated status text.
 - Add held-out recovery-study results and paper draft
 - Retry dropped API connections in the study LLM client
