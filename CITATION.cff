@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using this metadata."
+type: software
+title: "RetryHarbor: ERP agent reliability research"
+abstract: "Offline research components for studying how AI agents recover from ambiguous, failed or changed enterprise transactions, including a held-out recovery study in a synthetic ERP environment."
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/vishwanathmuthuraman/erp-agent"
+authors:
+  - given-names: "Vishwanath Annamalai"
+    family-names: "Muthuraman"
+    orcid: "https://orcid.org/0009-0001-1155-8929"
+keywords:
+  - "AI agents"
+  - "fault injection"
+  - "ERP"
+  - "idempotency"
+  - "reliability"

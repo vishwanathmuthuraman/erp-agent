@@ -15,7 +15,7 @@ dependencies = ["jsonschema==4.26.0"]
 erp-bench = "erp_agent_testbench.cli:main"
 
 [dependency-groups]
-dev = ["pytest==9.1.1", "ruff==0.16.6", "Markdown==3.10.3"]
+dev = ["pytest==9.1.1", "pytest-cov==7.0.0", "ruff==0.16.6", "Markdown==3.10.3"]
 
 [tool.setuptools]
 packages = ["erp_agent_testbench", "erp_agent_testbench.schemas", "erp_agent_testbench.study"]
@@ -27,6 +27,14 @@ package-dir = {"erp_agent_testbench" = "src/erp_agent_testbench", "erp_agent_tes
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
 
 [tool.ruff]
 target-version = "py312"
