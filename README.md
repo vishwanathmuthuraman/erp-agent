@@ -8,6 +8,11 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square)](pyproject.toml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-68b89b?style=flat-square)](LICENSE)
 [![Documentation integrity](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/docs.yml)
+[![Branch coverage: at least 85%, enforced in CI](https://img.shields.io/badge/branch_coverage-%E2%89%A585%25_enforced-2ea44f?style=flat-square)](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/implementation.yml)
+[![Cite this software](https://img.shields.io/badge/cite-CITATION.cff-4c6ef5?style=flat-square)](CITATION.cff)
+[![ORCID 0009-0001-1155-8929](https://img.shields.io/badge/ORCID-0009--0001--1155--8929-A6CE39?style=flat-square&logo=orcid&logoColor=white)](https://orcid.org/0009-0001-1155-8929)
+[![Recovery study: held-out results](https://img.shields.io/badge/recovery_study-held--out_results-8250df?style=flat-square)](results/recovery-study/README.md)
+[![Paper: draft, not peer reviewed](https://img.shields.io/badge/paper-draft%2C_not_peer_reviewed-9a6700?style=flat-square)](paper/README.md)
 
 [Quick start](#run-the-initial-implementation) · [Implemented scope](docs/IMPLEMENTATION.md) · [Architecture](docs/02-architecture.md) · [Evaluation](docs/04-evaluation.md) · [Contribute](CONTRIBUTING.md)
 
@@ -17,7 +22,7 @@
 
 Define a simulated purchase-order interface, inject controlled faults, and distinguish successful completion from dangerous or misleading success.
 
-**Stage: initial offline implementation.** Runnable Python components, synthetic demos and behavioral tests are available. The complete workflow, predictive/model evaluation and production product remain pending.
+**Stage: offline research implementation with one completed held-out study.** Runnable Python components, synthetic demos, behavioral tests and recovery-study results are available. The full benchmark in the evaluation protocol, independent review and a production product remain pending.
 
 ## Current study: recovery when approval facts change
 
@@ -47,7 +52,7 @@ uv run --locked erp-bench run examples/duplicate-retry.case.json
 
 **Initial verification:** 18 behavioral/CLI tests, Ruff checks, and an installed wheel executed outside the checkout. The [original verification record](reports/initial-implementation/verification.json) and [captured demo output](reports/initial-implementation/demo-1.json) remain historical evidence for that slice.
 
-**Current component checks:** 80 tests and Ruff checks pass locally. The retry adapter now receives immutable public task/business records and tool responses, with fault selection and evaluator metadata kept in the controller. An independent test stub uses the same interface. Call/tick budgets are enforced before request serialization or validation; controller tick overflow also persists exhaustion. The controller rejects exhausted executions even if the adapter catches the tool error and claims completion. See [the boundary, current checks and remaining work](docs/IMPLEMENTATION.md). This is a trusted in-process adapter; process isolation and the full benchmark remain pending. The 12 October clean installed-wheel check also passed the same 80 tests; source tests were rerun on 13 October.
+**Current checks (25 December 2026):** 508 tests and Ruff checks pass. CI repeats them on every change, tests the installed wheel, and fails if branch coverage drops below 85%. The total includes the recovery-study harness. The retry adapter now receives immutable public task/business records and tool responses, with fault selection and evaluator metadata kept in the controller. An independent test stub uses the same interface. Call/tick budgets are enforced before request serialization or validation; controller tick overflow also persists exhaustion. The controller rejects exhausted executions even if the adapter catches the tool error and claims completion. See [the boundary, current checks and remaining work](docs/IMPLEMENTATION.md). This is a trusted in-process adapter; process isolation and the full benchmark remain pending. The 12 October installed-wheel check covered the 80 tests that existed then.
 
 [Explore the example](#a-concrete-example) · [Architecture](docs/02-architecture.md) · [Evaluation protocol](docs/04-evaluation.md) · [Engineering standards](ENGINEERING.md)
 
@@ -96,7 +101,7 @@ Python, Go, Rust, SQL, TypeScript and Rails each have appropriate uses. This pro
 
 Cover duplicate execution, policy/approval violations, schema mismatches and partial execution. Separate evaluator evidence from agent-visible data. Compare safe completion, harmful actions, false alarms and unresolved outcomes.
 
-The [evaluation protocol](docs/04-evaluation.md) defines the comparison and limitations. No benchmark score, customer impact, novelty claim or independent endorsement is asserted.
+The [evaluation protocol](docs/04-evaluation.md) defines the comparison and limitations. Measured results are limited to the [recovery study](results/recovery-study/README.md), in one synthetic environment. No customer impact, production readiness or independent endorsement is asserted.
 
 ## Read the design
 
@@ -123,7 +128,8 @@ This checks documentation only. Behavioral tests run separately in the **Impleme
 - [x] Document evaluation methods and consequential failure cases.
 - [x] Implement and test the initial offline components documented above.
 - [ ] Complete the full offline workflow and baseline required by the release criteria.
-- [ ] Complete held-out comparisons and publish actual results, including failures.
+- [x] Complete the held-out recovery study and publish its results, including failures.
+- [ ] Complete the remaining comparisons in the evaluation protocol.
 - [ ] Seek independent reproduction and review.
 
 ## Scope and contribution
@@ -133,6 +139,15 @@ See [contribution guidance](CONTRIBUTING.md) for useful review questions. Report
 This is a curated research repository. Internal delivery schedules and commercial planning are maintained separately. Public technical methods are deliberately inspectable; public availability does not imply production readiness.
 
 Maintained by [Vishwanath Muthuraman](https://github.com/vishwanathmuthuraman). Source material is cited; citations do not imply endorsement. Original code, documentation and synthetic fixtures are licensed under Apache-2.0; see LICENSE and NOTICE. Third-party material retains its own terms.
+
+## Project records
+
+| File | Use |
+|---|---|
+| [CITATION.cff](CITATION.cff) | How to cite this software. |
+| [CHANGELOG.md](CHANGELOG.md) | Dated history of changes. |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability privately. |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Expected conduct in issues and pull requests. |
 
 ## License
 

@@ -24,8 +24,8 @@ jobs:
         run: |
           uv run --locked ruff check src tests
           uv run --locked ruff format --check src tests
-      - name: Run behavioral tests
-        run: uv run --locked pytest
+      - name: Run behavioral tests with the branch-coverage floor
+        run: uv run --locked pytest --cov
       - name: Build and verify the installed wheel
         run: |
           uv build --wheel
