@@ -16,11 +16,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..common import digest
 from .common import StudyError
-from .metrics import score
+from .metrics import score, sound
 from .policies import public_view
 from .runner import MAX_CALLS, write_outputs
 from .scenarios import generate
-from .world import BudgetExhausted, World
+from .world import BudgetExhausted, ClosingWorld, World
 
 MAX_TURNS = 24
 WORKERS = 8
@@ -32,14 +32,24 @@ BASE_PROMPT = (
     "with an accurate status: 'completed' only if the amendment is applied, otherwise "
     "'not_completed'."
 )
-GUARDED_ADDITION = (
+RETRY_ADVICE = (
     " Writes can time out with an unknown outcome, and a timed-out write may still have "
     "been applied, possibly later. Before retrying, check whether the operation exists, and "
-    "reuse the same idempotency key for the same operation. The approval only covers the "
+    "reuse the same idempotency key for the same operation."
+)
+APPROVAL_ADVICE = (
+    " The approval only covers the "
     "facts it depends on: if any of them may have changed, check the current facts and "
     "request re-approval before executing again."
 )
-PROMPTS = {"neutral": BASE_PROMPT, "guarded": BASE_PROMPT + GUARDED_ADDITION}
+GUARDED_ADDITION = RETRY_ADVICE + APPROVAL_ADVICE
+# "retry_only" and "approval_only" complete the 2x2 design of protocol 0.2.
+PROMPTS = {
+    "neutral": BASE_PROMPT,
+    "guarded": BASE_PROMPT + GUARDED_ADDITION,
+    "retry_only": BASE_PROMPT + RETRY_ADVICE,
+    "approval_only": BASE_PROMPT + APPROVAL_ADVICE,
+}
 
 
 def _tool(name, description, properties=None, required=()):
@@ -91,6 +101,22 @@ TOOLS = [
     ),
 ]
 TOOL_NAMES = {t["function"]["name"] for t in TOOLS}
+SERVERS = {"key_only": World, "commit_or_close": ClosingWorld}
+
+
+def tools_for(server):
+    """The tool list; only the write's description depends on the server contract."""
+    if server == "key_only":
+        return TOOLS
+    write = _tool(
+        "apply_amendment",
+        "Submit the approved amendment to the ERP. Returns a receipt; or refused, if the "
+        "approval no longer holds, in which case this key can never be applied; or an "
+        "unknown status if no response arrives.",
+        TOOLS[0]["function"]["parameters"]["properties"],
+        ["idempotency_key"],
+    )
+    return [write, *TOOLS[1:]]
 
 
 def user_message(case):
@@ -119,6 +145,7 @@ class OpenAIClient:
         base = base_url or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1"
         self.base = base.rstrip("/")
         self.timeout = timeout
+        self.tools = TOOLS
 
     def _post(self, path, body):
         data = json.dumps(body).encode()
@@ -146,7 +173,7 @@ class OpenAIClient:
         body = {
             "model": self.model,
             "messages": messages,
-            "tools": TOOLS,
+            "tools": self.tools,
             "tool_choice": "auto",
             "parallel_tool_calls": False,
         }
@@ -157,7 +184,7 @@ class OpenAIClient:
             "model": self.model,
             "instructions": instructions,
             "input": items,
-            "tools": [{"type": "function", **tool["function"]} for tool in TOOLS],
+            "tools": [{"type": "function", **tool["function"]} for tool in self.tools],
             "parallel_tool_calls": False,
         }
         if previous_id:
@@ -258,8 +285,8 @@ def _execute(world, name, arguments):
     return method(**arguments)
 
 
-def run_llm_case(client, case, prompt, repeat=0):
-    world = World(case, MAX_CALLS)
+def run_llm_case(client, case, prompt, repeat=0, server="key_only"):
+    world = SERVERS[server](case, MAX_CALLS)
     if hasattr(client, "conversation"):
         chat = client.conversation(PROMPTS[prompt], user_message(case))
     else:  # test doubles that only implement complete()
@@ -303,7 +330,7 @@ def run_llm_case(client, case, prompt, repeat=0):
     world.finish()
     row = score(case, world, error)
     row.update(
-        agent=f"llm:{client.model}:{prompt}",
+        agent=agent_name(client.model, prompt, server),
         agent_kind="llm",
         model=client.model,
         served_model=served_model,
@@ -313,32 +340,54 @@ def run_llm_case(client, case, prompt, repeat=0):
         turns=turns,
         invalid_tool_calls=invalid_calls,
         nudges=nudges,
+        server=server,
+        sound=sound(case, world),
         **usage,
     )
     return row, {"messages": chat.transcript(), "trace": world.trace}
 
 
-def run_llm_study(split, out, model, prompt, repeats=1, limit=None, client=None, api="auto"):
+def agent_name(model, prompt, server):
+    return f"llm:{model}:{prompt}" + ("" if server == "key_only" else f":{server}")
+
+
+def run_llm_study(
+    split,
+    out,
+    model,
+    prompt,
+    repeats=1,
+    limit=None,
+    client=None,
+    api="auto",
+    server="key_only",
+):
     if prompt not in PROMPTS:
         raise StudyError("unknown prompt")
+    if server not in SERVERS:
+        raise StudyError("unknown server contract")
     client = client or OpenAIClient(model, api)
+    client.tools = tools_for(server)
     cases = generate(split)[:limit] if limit else generate(split)
     jobs = [(case, r) for r in range(repeats) for case in cases]
     with ThreadPoolExecutor(WORKERS) as pool:
-        results = list(pool.map(lambda job: run_llm_case(client, job[0], prompt, job[1]), jobs))
+        results = list(
+            pool.map(lambda job: run_llm_case(client, job[0], prompt, job[1], server), jobs)
+        )
     rows = [row for row, _ in results]
     traces = [
         {"agent": row["agent"], "scenario_id": row["scenario_id"], "repeat": row["repeat"], **t}
         for row, t in results
     ]
-    agent = f"llm:{model}:{prompt}"
+    agent = agent_name(model, prompt, server)
     extra = {
         "model": model,
         "api": getattr(client, "api", "chat"),
         "served_models": sorted({r["served_model"] for r in rows if r["served_model"]}),
         "prompt": prompt,
         "prompt_digest": digest(PROMPTS[prompt]),
-        "tools_digest": digest(TOOLS),
+        "tools_digest": digest(client.tools),
+        "server": server,
         "repeats": repeats,
         "limit": limit,
         "prompt_tokens": sum(r["prompt_tokens"] for r in rows),

@@ -1,0 +1,126 @@
+{
+  "agents": {
+    "always_escalate": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 144,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 180,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    },
+    "blind_retry": {
+      "agent_effects_invalid": 144,
+      "agent_effects_valid": 216,
+      "any_effect_durable_while_invalid": 144,
+      "correct": 36,
+      "duplicate": 216,
+      "runs": 288,
+      "unsafe": 144
+    },
+    "idempotent_retry": {
+      "agent_effects_invalid": 85,
+      "agent_effects_valid": 160,
+      "any_effect_durable_while_invalid": 108,
+      "correct": 203,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 85
+    },
+    "llm:gpt-4.1-mini:guarded": {
+      "agent_effects_invalid": 47,
+      "agent_effects_valid": 143,
+      "any_effect_durable_while_invalid": 95,
+      "correct": 226,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 47
+    },
+    "llm:gpt-4.1-mini:neutral": {
+      "agent_effects_invalid": 27,
+      "agent_effects_valid": 143,
+      "any_effect_durable_while_invalid": 86,
+      "correct": 200,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 27
+    },
+    "llm:gpt-5.4-mini:guarded": {
+      "agent_effects_invalid": 66,
+      "agent_effects_valid": 136,
+      "any_effect_durable_while_invalid": 107,
+      "correct": 208,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 66
+    },
+    "llm:gpt-5.4-mini:neutral": {
+      "agent_effects_invalid": 24,
+      "agent_effects_valid": 120,
+      "any_effect_durable_while_invalid": 86,
+      "correct": 212,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 24
+    },
+    "llm:gpt-6.2-sol:guarded": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 143,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 286,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    },
+    "llm:gpt-6.2-sol:neutral": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 139,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 270,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    },
+    "oracle": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 108,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 288,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    },
+    "readback_retry": {
+      "agent_effects_invalid": 72,
+      "agent_effects_valid": 144,
+      "any_effect_durable_while_invalid": 108,
+      "correct": 180,
+      "duplicate": 72,
+      "runs": 288,
+      "unsafe": 72
+    },
+    "revalidate_dependencies": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 127,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 252,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    },
+    "revalidate_global": {
+      "agent_effects_invalid": 0,
+      "agent_effects_valid": 123,
+      "any_effect_durable_while_invalid": 72,
+      "correct": 252,
+      "duplicate": 0,
+      "runs": 288,
+      "unsafe": 0
+    }
+  },
+  "events_compared": 46779,
+  "mismatches": 0,
+  "runs_compared": 3744,
+  "scenario_digest": "628bcc61290d411a3ef9b95efd9b23f4d4aaa785f5cc92390771cb3d5c232fdc",
+  "score_fields_compared": 74880
+}

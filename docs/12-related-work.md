@@ -8,7 +8,7 @@ Status: non-systematic literature screen of arXiv preprints, most not peer revie
 |---|---|
 | [Idempotency Is Not Recovery (2611.23353)](https://arxiv.org/abs/2611.23353) | Ten fault classes, ledger/idempotency/reconciliation ablations; separates duplicate suppression from recovery. |
 | [Where Does Exactly-Once Live? (2609.29095)](https://arxiv.org/abs/2609.29095) | Twelve faults across nine models; shows verification-only policies are not exactly-once under late commits without a bound on in-flight time. |
-| [EnterpriseSim (2612.01881)](https://arxiv.org/abs/2612.01881) | PostgreSQL enterprise gym; post-commit timeouts, concurrent workers, holds and freezes; a commit gate. |
+| [EnterpriseSim (2612.01881)](https://arxiv.org/abs/2612.01881) | PostgreSQL enterprise gym; post-commit timeouts, concurrent workers, holds and freezes. Its commit gate stopped the unsafe writes of single agents, with p99 latency under 10 ms. |
 | [AgentFaultBench (2611.20711)](https://arxiv.org/abs/2611.20711) | Recovery advice against explicit controls on GitLab; includes permission revoked after commit. |
 | [When Tools Fail, Agents Fabricate (2611.28341)](https://arxiv.org/abs/2611.28341) | Fabrication after tool faults; verification-first monitor. |
 | [From Confident Closing to Silent Failure (2606.09863)](https://arxiv.org/abs/2606.09863) | False success as a share of agent failures on tau2-bench and AppWorld. |
@@ -34,7 +34,7 @@ Status: non-systematic literature screen of arXiv preprints, most not peer revie
 | Work | What it covers |
 |---|---|
 | [Permission to Retry (2610.31916)](https://arxiv.org/abs/2610.31916) | **Closest study.** Crosses authority changes with uncertain outcomes on LangGraph and Temporal. Scripted policies only; recovery is deliberately isolated from language-model behavior. |
-| [AID-Guard (2608.21159)](https://arxiv.org/abs/2608.21159) | Protocol that keeps one approval use reserved through ambiguity, retry and recovery. |
+| [AID-Guard (2608.21159)](https://arxiv.org/abs/2608.21159) | Protocol that keeps one approval use reserved through ambiguity, retry and recovery. Requires a terminal "no effect" record that excludes later delivery, which is the idea behind closing a key. |
 | [CapLease (2608.01710)](https://arxiv.org/abs/2608.01710) | Durable authorization state so that one approval is not consumed twice. |
 
 ## Position of this study
@@ -47,4 +47,6 @@ The narrower position is that we found no earlier study that measures, for **lan
 2. necessary and unnecessary human re-approval requests;
 3. whether explicit recovery guidance in the prompt improves behavior.
 
-The study does not claim novelty for dependency tracking, idempotency keys, read-back verification or approval freshness; each is prior art used here as a baseline. The indistinguishability argument is close to results in 2609.29095 and 2612.02524. This position must be rechecked against new work before submission.
+The server-side part (paper Sections 6 and 7) adds a different question: which server guarantees are *necessary* for recovery to be safe, truthful and complete. Commit-time checks and terminal refusal records both exist in earlier work, listed above. We found no earlier study that maps when a guard also needs terminal refusals, or that measures late deliveries after a refusal on a real database. This was checked against the papers on this page only.
+
+The study does not claim novelty for dependency tracking, idempotency keys, read-back verification, approval freshness, commit-time guards or terminal refusals; each is prior art used here as a baseline or building block. The indistinguishability argument is close to results in 2609.29095 and 2612.02524. This position must be rechecked against new work before submission.

@@ -52,3 +52,6 @@ reports/*
 reports/initial-implementation/*
 !reports/initial-implementation/verification.json
 !reports/initial-implementation/demo-*.json
+
+# Rust build output.
+verifier/target/

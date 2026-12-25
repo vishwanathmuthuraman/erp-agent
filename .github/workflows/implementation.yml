@@ -35,3 +35,46 @@ jobs:
           uv pip install --python .wheel-check/bin/python --no-deps dist/*.whl
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m pytest -q "$GITHUB_WORKSPACE/tests"
+  rust-verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: verifier
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Check formatting and lint
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --release --all-targets -- -D warnings
+      - name: Run tests
+        run: cargo test --locked --release
+      - name: Replay every published run and repeat the strategy search
+        run: |
+          cargo run --locked --release -- replay ../benchmark/heldout.jsonl ../results/recovery-study/heldout > "$RUNNER_TEMP/replay.json"
+          cargo run --locked --release -- strategies ../benchmark/heldout.jsonl > "$RUNNER_TEMP/strategies.json"
+          diff "$RUNNER_TEMP/replay.json" ../results/verification/replay.json
+          diff "$RUNNER_TEMP/strategies.json" ../results/verification/strategies.json
+  go-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check formatting and vet
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go mod verify
+      - name: Run tests against a private PostgreSQL server
+        run: go test -race ./...
+      - name: Run a small version of the experiment
+        run: go run ./cmd/commitgate -n 50 -latency-rounds 1 -out "$RUNNER_TEMP/commit-contract"
