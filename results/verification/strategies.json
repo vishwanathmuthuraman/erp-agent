@@ -1,0 +1,835 @@
+{
+  "existence": [
+    {
+      "approver_available": true,
+      "beliefs_explored": 162,
+      "changes": "BeforeRecovery",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": 3,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": 3,
+          "max_delay": 1,
+          "searched_to": 3
+        },
+        {
+          "deadline": 3,
+          "max_delay": 2,
+          "searched_to": 3
+        },
+        {
+          "deadline": 4,
+          "max_delay": 3,
+          "searched_to": 4
+        },
+        {
+          "deadline": 5,
+          "max_delay": 4,
+          "searched_to": 5
+        },
+        {
+          "deadline": 6,
+          "max_delay": 5,
+          "searched_to": 6
+        },
+        {
+          "deadline": 7,
+          "max_delay": 6,
+          "searched_to": 7
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 162,
+      "changes": "BeforeRecovery",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": 3,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": 3,
+          "max_delay": 1,
+          "searched_to": 3
+        },
+        {
+          "deadline": 3,
+          "max_delay": 2,
+          "searched_to": 3
+        },
+        {
+          "deadline": 4,
+          "max_delay": 3,
+          "searched_to": 4
+        },
+        {
+          "deadline": 5,
+          "max_delay": 4,
+          "searched_to": 5
+        },
+        {
+          "deadline": 6,
+          "max_delay": 5,
+          "searched_to": 6
+        },
+        {
+          "deadline": 7,
+          "max_delay": 6,
+          "searched_to": 7
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 7,
+      "changes": "BeforeRecovery",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 7,
+      "changes": "BeforeRecovery",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 7,
+      "changes": "BeforeRecovery",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 7,
+      "changes": "BeforeRecovery",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 3074,
+      "changes": "AnyTick",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": null,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": null,
+          "max_delay": 1,
+          "searched_to": 4
+        },
+        {
+          "deadline": null,
+          "max_delay": 2,
+          "searched_to": 5
+        },
+        {
+          "deadline": null,
+          "max_delay": 3,
+          "searched_to": 6
+        },
+        {
+          "deadline": null,
+          "max_delay": 4,
+          "searched_to": 7
+        },
+        {
+          "deadline": null,
+          "max_delay": 5,
+          "searched_to": 8
+        },
+        {
+          "deadline": null,
+          "max_delay": 6,
+          "searched_to": 9
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 1632,
+      "changes": "AnyTick",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": null,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": null,
+          "max_delay": 1,
+          "searched_to": 4
+        },
+        {
+          "deadline": null,
+          "max_delay": 2,
+          "searched_to": 5
+        },
+        {
+          "deadline": null,
+          "max_delay": 3,
+          "searched_to": 6
+        },
+        {
+          "deadline": null,
+          "max_delay": 4,
+          "searched_to": 7
+        },
+        {
+          "deadline": null,
+          "max_delay": 5,
+          "searched_to": 8
+        },
+        {
+          "deadline": null,
+          "max_delay": 6,
+          "searched_to": 9
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 7,
+      "changes": "AnyTick",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 7,
+      "changes": "AnyTick",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 7,
+      "changes": "AnyTick",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 7,
+      "changes": "AnyTick",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 6184,
+      "changes": "Reversible",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": null,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": null,
+          "max_delay": 1,
+          "searched_to": 4
+        },
+        {
+          "deadline": null,
+          "max_delay": 2,
+          "searched_to": 5
+        },
+        {
+          "deadline": null,
+          "max_delay": 3,
+          "searched_to": 6
+        },
+        {
+          "deadline": null,
+          "max_delay": 4,
+          "searched_to": 7
+        },
+        {
+          "deadline": null,
+          "max_delay": 5,
+          "searched_to": 8
+        },
+        {
+          "deadline": null,
+          "max_delay": 6,
+          "searched_to": 9
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 1674,
+      "changes": "Reversible",
+      "server": "KeyOnly",
+      "thresholds": [
+        {
+          "deadline": null,
+          "max_delay": 0,
+          "searched_to": 3
+        },
+        {
+          "deadline": null,
+          "max_delay": 1,
+          "searched_to": 4
+        },
+        {
+          "deadline": null,
+          "max_delay": 2,
+          "searched_to": 5
+        },
+        {
+          "deadline": null,
+          "max_delay": 3,
+          "searched_to": 6
+        },
+        {
+          "deadline": null,
+          "max_delay": 4,
+          "searched_to": 7
+        },
+        {
+          "deadline": null,
+          "max_delay": 5,
+          "searched_to": 8
+        },
+        {
+          "deadline": null,
+          "max_delay": 6,
+          "searched_to": 9
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 239,
+      "changes": "Reversible",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 3,
+          "max_delay": 2,
+          "searched_to": 3
+        },
+        {
+          "deadline": 4,
+          "max_delay": 3,
+          "searched_to": 4
+        },
+        {
+          "deadline": 5,
+          "max_delay": 4,
+          "searched_to": 5
+        },
+        {
+          "deadline": 6,
+          "max_delay": 5,
+          "searched_to": 6
+        },
+        {
+          "deadline": 7,
+          "max_delay": 6,
+          "searched_to": 7
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 239,
+      "changes": "Reversible",
+      "server": "Guarded",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 3,
+          "max_delay": 2,
+          "searched_to": 3
+        },
+        {
+          "deadline": 4,
+          "max_delay": 3,
+          "searched_to": 4
+        },
+        {
+          "deadline": 5,
+          "max_delay": 4,
+          "searched_to": 5
+        },
+        {
+          "deadline": 6,
+          "max_delay": 5,
+          "searched_to": 6
+        },
+        {
+          "deadline": 7,
+          "max_delay": 6,
+          "searched_to": 7
+        }
+      ]
+    },
+    {
+      "approver_available": true,
+      "beliefs_explored": 7,
+      "changes": "Reversible",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    },
+    {
+      "approver_available": false,
+      "beliefs_explored": 7,
+      "changes": "Reversible",
+      "server": "CommitOrClose",
+      "thresholds": [
+        {
+          "deadline": 2,
+          "max_delay": 0,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 1,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 2,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 3,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 4,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 5,
+          "searched_to": 2
+        },
+        {
+          "deadline": 2,
+          "max_delay": 6,
+          "searched_to": 2
+        }
+      ]
+    }
+  ],
+  "optimum_without_harm": {
+    "by_deadline": [
+      {
+        "correct": 216,
+        "deadline": 1
+      },
+      {
+        "correct": 216,
+        "deadline": 2
+      },
+      {
+        "correct": 252,
+        "deadline": 3
+      },
+      {
+        "correct": 252,
+        "deadline": 4
+      },
+      {
+        "correct": 252,
+        "deadline": 5
+      },
+      {
+        "correct": 252,
+        "deadline": 6
+      },
+      {
+        "correct": 259,
+        "deadline": 7
+      },
+      {
+        "correct": 267,
+        "deadline": 8
+      },
+      {
+        "correct": 271,
+        "deadline": 9
+      },
+      {
+        "correct": 280,
+        "deadline": 10
+      },
+      {
+        "correct": 288,
+        "deadline": 11
+      },
+      {
+        "correct": 288,
+        "deadline": 12
+      },
+      {
+        "correct": 288,
+        "deadline": 13
+      }
+    ],
+    "scenarios": 288
+  }
+}

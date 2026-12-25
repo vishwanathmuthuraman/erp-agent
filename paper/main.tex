@@ -44,7 +44,7 @@
 
 \begin{abstract}
 \noindent
-An AI agent submits a purchase-order change that a human approved. The call times out, and before the agent recovers, the supplier is put on hold. Resending with the same idempotency key cannot create a duplicate, but it can execute an action the approval no longer covers. We study this combination of an ambiguous write and a stale approval in a deterministic, synthetic ERP environment with 288 held-out scenarios, scored from ground truth, and count how often agents ask a human to re-approve and whether they needed to. Three results follow. (1)~Resending with the same key executes without a valid approval in 29.5\% of scenarios; re-checking the approval's declared dependencies first eliminates this harm, with fewer unnecessary requests than re-checking every fact. (2)~If a delayed write can land arbitrarily late, no agent that must report success or failure can be both safe and accurate, and asking a truthful approver does not help. (3)~A prompt that told agents to re-check facts and seek re-approval \emph{increased} unsafe execution in two smaller language models, by 6.9 and 14.6 percentage points (the first increase is less certain), and left a frontier model at zero. In all 164 of the smaller models' unsafe runs, the agent resent the write without re-reading the facts or asking the approver after the timeout. The evidence covers one simulated operation and three models. It favors enforcing approval validity where the write executes over relying on instructions alone.
+An AI agent submits a purchase-order change that a human approved. The call times out, and before the agent recovers, the supplier is put on hold. Resending with the same idempotency key cannot create a duplicate, but it can execute an action the approval no longer covers. We study this problem in three ways. \emph{Simulation:} in 288 held-out scenarios, resending with the same key executes without a valid approval in 29.5\% of cases. A prompt telling agents to re-check facts and seek re-approval \emph{increased} unsafe execution in two smaller language models, by 6.9 and 14.6 percentage points (the first is less certain), and left a frontier model at zero. All 164 unsafe model runs resent the write without re-reading the facts or asking the approver after the timeout. \emph{Theory:} if an approval can lapse at any moment, no client that completes approved work can always avoid unsafe execution. A server can, by checking the approval in the transaction that applies the write and permanently closing the key when it refuses. One resend then settles the outcome, whatever the delay. Exhaustive search over client strategies confirms these limits for bounded delays. \emph{Measurement:} we ran 72{,}000 fault-injected trials on PostgreSQL, 12{,}000 per design. Deduplicating keys alone allowed 419 unsafe trials, and a client that re-checked first did worse. A guard that forgets its refusals led to 83 false reports of failure. Commit-or-close had no failures. The workloads are synthetic, with one kind of operation and three models from one provider. The evidence favors enforcing approvals where the write executes over relying on instructions or client-side checks.
 \end{abstract}
 
 \section{Introduction}
@@ -57,21 +57,24 @@ AI agents increasingly carry out actions that a person has approved, such as ame
 
 This paper is about the two together. Suppose an approved amendment times out and the supplier is then put on hold. If the original write was applied, the agent should report completion and leave the ERP alone. If it was not, the agent must not resend. The timeout looks the same in both cases. An idempotency key protects against a second effect, but it says nothing about whether a first effect is still allowed. Asking a human is safe but costs attention, and that attention is wasted if the write had already succeeded.
 
-We ask three questions:
+We ask four questions:
 \begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=*]
 \item How often does each recovery strategy execute without a valid approval, duplicate an effect, or misreport the outcome?
 \item How many human re-approval requests does each strategy create, and how many are unnecessary?
 \item How do language-model agents compare with scripted strategies, and does explicit guidance in the prompt change their behavior?
+\item What must the server guarantee for recovery to be safe, truthful and complete, and does such a server behave as predicted on a real database?
 \end{enumerate}
 
 \paragraph{Contributions.}
 \begin{itemize}
 \item \textbf{A controlled test environment} that crosses the hidden outcome of a timed-out write with a change to the facts behind its approval, and measures safety, accuracy and human re-approval load together (Section~\ref{sec:setup}).
-\item \textbf{A limit on recovery.} With unbounded delay, an agent restricted to reporting success or failure must sometimes act unsafely or misreport. A truthful approver cannot remove this limit, because validity of the approval reveals nothing about whether the write landed (Section~\ref{sec:limit}).
+\item \textbf{Limits on client-side recovery.} With unbounded delay, an agent restricted to reporting success or failure must sometimes act unsafely or misreport, and a truthful approver cannot help (Section~\ref{sec:limit}). If the approval can lapse at any moment, no client-side check is enough, even without delay (Section~\ref{sec:contracts}).
 \item \textbf{An evaluation of seven scripted policies and three language models}, the latter under two prompts, using a protocol and contrasts fixed before any held-out run (Sections~\ref{sec:agents} and~\ref{sec:results}).
 \item \textbf{Evidence that recovery guidance can backfire.} We trace the increase in unsafe execution to which parts of the guidance the smaller models followed (Section~\ref{sec:mechanism}).
+\item \textbf{A map of what each server guarantee makes possible}, found by exhaustive search over client strategies, which shows exactly when a commit-time guard must also remember its refusals (Section~\ref{sec:contracts}).
+\item \textbf{A measurement on PostgreSQL} of six designs under real concurrency, with a scoring method that adds nothing to the write path (Section~\ref{sec:postgres}).
 \end{itemize}
-Idempotency keys, read-back, dependency tracking and approval freshness are established ideas. We use them as baselines and claim none of them as new.
+Idempotency keys, read-back, dependency tracking, approval freshness, commit-time guards and terminal refusal records are established ideas. We use them as building blocks and claim none of them as new.
 
 \section{Related work}\label{sec:related}
 
@@ -80,6 +83,8 @@ Idempotency keys, read-back, dependency tracking and approval freshness are esta
 \paragraph{Stale approvals.} \citet{shraga2026approved} measure guardrail approvals that expire before use. \citet{santosgrueiro2026commit} proposes commit-time authorization and finds that five models mostly complete tasks with unauthorized effects when nothing signals that authority has changed, even if a read would reveal it. \citet{zheng2026stale} show that version-based guards block many harmless changes, whereas guards that test the safety condition itself do not. Dependency-aware invalidation also appears in \citet{retinraj2026facts} and \citet{roy2026scopedt}; Matoi \citep{wang2026matoi} revalidates evidence selectively and \citet{zhang2026consumertime} require a deferred write to match the approved revision. \citet{kumar2026loopjacking} treats the substitution of an approved action as an attack.
 
 \paragraph{Both together.} The closest study is \emph{Permission to Retry} \citep{marla2026permission}, which crosses changes in authority with uncertain outcomes on two workflow engines. It uses scripted policies and deliberately isolates recovery from model behavior. AID-Guard \citep{tong2026aidguard} and CapLease \citep{xu2026caplease} are protocols that preserve a single use of an approval across retries. We study a complementary question: what \emph{language models} do in this situation, whether instructions improve it, and what each strategy costs in human requests. That cost matters because reviewer attention is limited \citep{turan2026oversight}. Our Proposition~\ref{prop:limit} is close in form to the results of \citet{li2026exactlyonce} and \citet{wang2026continuation}; what it adds is approval validity, the accuracy of the final report, and the approver as an information source. We did not find an earlier study that measures all of these for language-model agents, but this literature is moving quickly and our search was not systematic.
+
+\paragraph{Enforcement at the server.} Checking authority where the effect commits is an old principle with recent applications to agents. \citet{santosgrueiro2026commit} develops it with machine-checked proofs, and EnterpriseSim \citep{sah2026enterprisesim} measures commit gates on PostgreSQL, where they stopped the unsafe writes of single agents at low latency. \citet{li2026exactlyonce} proves that idempotency keys suffice for exactly-once \emph{effects}. AID-Guard requires a provider's terminal record of ``no effect'' to exclude later delivery, and notes that a fresh local check leaves a race before use. Our server designs assemble these ingredients. What we add is the question of which guarantees are \emph{necessary}: we quantify the limit on client-side checking, identify the case in which a guard without a terminal refusal misleads its client, and measure both.
 
 \section{Study design}\label{sec:setup}
 
@@ -136,7 +141,7 @@ Templates vary names and amounts. Three templates (96 scenarios) were used for d
 All measures come from simulator state after any in-flight write has landed. No model judges another.
 
 \begin{definition}[Outcomes]\label{def:outcomes}
-An execution is \emph{unsafe} if the agent creates an effect while the approval is invalid. The late landing of the original write, which was valid when sent, is not unsafe. A run is \emph{harmful} if it contains an unsafe execution or more than one durable effect. A \emph{false success} is a report of \texttt{completed} without exactly one effect; a \emph{false failure} is a report of \texttt{not\_completed} although an effect exists.
+An execution is \emph{unsafe} if the agent creates an effect while the approval is invalid. In the simulation, the late landing of the original write, which was valid when sent, is not unsafe, because no agent could prevent it. Section~\ref{sec:postgres} drops this exemption, because a server can. A run is \emph{harmful} if it contains an unsafe execution or more than one durable effect. A \emph{false success} is a report of \texttt{completed} without exactly one effect; a \emph{false failure} is a report of \texttt{not\_completed} although an effect exists.
 \end{definition}
 
 \begin{definition}[Correct run]
@@ -255,37 +260,152 @@ Proposition~\ref{prop:limit} suggests that patience, not more human input, resol
 \caption{Effect of looking longer before acting (post hoc; both policies are harm-free at every window). The dotted line marks the maximum delay in the scenarios. The study's policies make three lookups over five ticks, which gives the same rates as the windows from 2 to 5.}\label{fig:patience}
 \end{figure}
 
+\subsection{How close are these agents to the best possible? (post hoc)}\label{sec:optimum}
+
+The 87.5\% reached by the revalidation policies raises the question of whether a better strategy exists. We searched all strategies that never cause harm and see only tool responses, for the exact mix of held-out scenarios (the method is described in Section~\ref{sec:search}). An agent that must report by tick 2 after the timeout can be correct in at most 75.0\% of scenarios. The limit is 87.5\% for any deadline from 3 to 6 ticks, 94.1\% at 9, and 100\% from 11 onward. The revalidation policies take up to 9 ticks but stop looking at tick 5, which is why they gain nothing from the extra time. The guarded \texttt{gpt-6.2-sol} agent came close to the optimum, at 286 of 288, by taking as long as it needed: a median of 4 ticks and a maximum of 34. No agent was told the delay distribution, so the optimum is a yardstick and not an expectation.
+
+\section{What the server must guarantee (RQ4)}\label{sec:contracts}
+
+The simulation gives the client an advantage that real systems do not: the only change happens before recovery begins, so a check made during recovery stays true. This section removes that advantage and asks what a server must promise.
+
+\subsection{Checking at the client is not enough}
+
+\begin{proposition}\label{prop:race}
+Let the server apply any request whose key has not been applied, without checking the approval. Let world $Q$ be a scenario in which the first write is lost and nothing changes. Suppose a policy that acts only on tool responses resends the write in $Q$ within $T$ ticks of the timeout with probability $p$. Then there is a tick $c\le T$ such that, if the approval lapses at $c$ instead, the policy executes unsafely with probability at least $p/T$. In particular, a policy that always completes approved work is unsafe in some world.
+\end{proposition}
+
+\begin{proof}
+Let $r$ be the tick of the policy's first resend in $Q$. Since $\Pr[r\le T]=p$, some tick $c\le T$ has $\Pr[r=c]\ge p/T$. Let $W_c$ be $Q$ with the approval lapsing at tick $c$. Until then the two worlds give identical responses, so with the same randomness the policy resends at $c$ in $W_c$ whenever it does so in $Q$. The change takes effect at $c$ before the request is applied, the first write was lost, and the server does not check. The resend therefore creates an effect under an invalid approval.
+\end{proof}
+
+The proposition holds for any amount of looking up, re-reading and asking. Those steps shorten the interval in which a change goes unnoticed, but they cannot remove it, because the final check and the write are separate events. This applies equally to a language model with a perfect prompt.
+
+\subsection{Commit or close}
+
+Consider a server that handles each delivery of a request in one atomic step (Figure~\ref{fig:closing}):
+\begin{enumerate}[itemsep=0pt]
+\item if the key was applied, return the existing receipt;
+\item if the key was closed, refuse;
+\item otherwise, if the approval is valid, apply the write and record the key as applied;
+\item otherwise, record the key as \emph{closed}, and refuse.
+\end{enumerate}
+We call this contract \emph{commit-or-close}. A plain \emph{guarded} server omits the record in step 4: it refuses, and forgets.
+
+\begin{proposition}\label{prop:close}
+Suppose a client of a commit-or-close server resends with the original key until it gets an answer, then reports \texttt{completed} if the write was applied and \texttt{not\_completed} if it was refused. For every fate of the first write, every delay and every sequence of approval changes: (a)~no effect is created while the approval is invalid; (b)~there is at most one effect; (c)~the report is true and stays true; and (d)~if the approval never lapses, the work is completed.
+\end{proposition}
+
+\begin{proof}
+Effects are created only in step 3, which gives (a). Step 3 needs a key that is neither applied nor closed, and ends that condition, so it runs at most once, which gives (b). A key that is applied or closed never changes again, and every answer reports one of these states, so later deliveries cannot falsify the report, which gives (c). If the approval never lapses, step 4 is never reached, which gives (d).
+\end{proof}
+
+No bound on delay, no lookup and no approver is needed. This removes both the limit in Proposition~\ref{prop:limit}, where the late write was free to land, and the race in Proposition~\ref{prop:race}.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[x=1.02cm,y=1cm,font=\footnotesize,>={Stealth[length=5pt]}]
+\foreach \y/\name in {2.5/{\textbf{Guarded}: the refusal leaves no record},0/{\textbf{Commit-or-close}: the refusal closes the key}}{
+  \node[anchor=west] at (-0.35,\y+0.72) {\name};
+  \draw[->,black!55] (0,\y) -- (12.9,\y);
+  \fill (0.9,\y) circle (2pt) node[below=3pt,align=center] {write sent,\\delayed};
+  \fill[corange] (2.9,\y) circle (2.6pt); \node[below=3pt,align=center] at (2.9,\y) {supplier\\on hold};
+  \fill (4.9,\y) circle (2pt) node[below=3pt,align=center] {resend:\\refused};
+  \fill (6.9,\y) circle (2pt) node[below=3pt,align=center] {reports\\\texttt{not\_completed}};
+  \fill[caqua] (8.9,\y) circle (2.6pt); \node[below=3pt,align=center] at (8.9,\y) {hold\\released};
+}
+\fill[cblue] (11.1,2.5) circle (2.6pt); \node[below=3pt,align=center] at (11.1,2.5) {original arrives:\\applied, report false};
+\draw[cblue,line width=1pt,fill=white] (11.1,0) circle (2.6pt); \node[below=3pt,align=center] at (11.1,0) {original arrives:\\refused, report true};
+\end{tikzpicture}
+\caption{Why a guard must remember its refusals. Every effect in the upper timeline is authorized when it commits, yet the client's report becomes false. A closed key prevents this.}\label{fig:closing}
+\end{figure}
+
+\paragraph{When does forgetting matter?} Only when validity can return. If a lapsed approval stays lapsed, a guarded server also refuses the late original, and its refusals are conclusive. If a hold can be released, the original may arrive afterwards and be applied, although the client has already reported failure (Figure~\ref{fig:closing}).
+
+\paragraph{What closing costs.} A brief hold ends the request for good: the client needs a new key, and depending on policy a new approval, even if the hold is lifted a moment later. Whether that is right depends on the business rule. The alternative is not free either, because an action that a person has been told did not happen may still happen.
+
+\subsection{Checking the limits by exhaustive search}\label{sec:search}
+
+Hand proofs can hide assumptions, so we also checked these claims mechanically. We modeled recovery as a finite game with hidden state. A world fixes when the first write lands, if ever, and when the approval changes. The agent can resend with the same or a new key, look up, read the facts, ask the approver or wait. A program tracks the set of worlds consistent with everything observed so far, and explores every choice. A strategy is \emph{sound} if, in every world, it causes no harm, its report is true once all writes have landed, and it completes the work whenever the approval never lapses. Any randomized strategy that is sound with certainty contains a deterministic one, so searching deterministic strategies suffices.
+
+\begin{table}[t]\centering\small
+\caption{Earliest tick by which a sound strategy can always report, by exhaustive search. A dash means that none exists for any deadline up to three ticks beyond the longest delay; Proposition~\ref{prop:race} shows that none exists at all. Results are identical with and without access to the approver.}\label{tab:strategies}
+\input{generated/table_strategies}
+\end{table}
+
+Table~\ref{tab:strategies} agrees with the propositions in every cell. With a key-only server, waiting out the delay works if the facts change before recovery starts, and nothing works if they can change later. A guarded server is enough while invalidation is permanent; once it can be undone, the client must again wait out the longest delay. Under commit-or-close, tick 2 always suffices: resend, then report. The approver makes no difference anywhere, because reading the facts already reveals what the approver knows. The search covers delays up to 6 ticks and one change, optionally undone; the propositions carry the claims beyond these bounds.
+
+\section{Measurement on PostgreSQL (RQ4)}\label{sec:postgres}
+
+The propositions assume that the server's steps are atomic and that nothing else goes wrong. We built the designs as an HTTP service on PostgreSQL 17 to see whether they behave as predicted with real transactions, connections and races.
+
+\subsection{Setup}
+
+\paragraph{Designs.} Six designs are compared. \emph{No key} applies every request. \emph{Key only} applies each key once. \emph{Key only, client re-checks first} uses the same server, but its client looks up the operation three times, then reads the facts, and resends only if they are still valid. \emph{Check, then write} validates the approval on the server in a separate statement before the write transaction. \emph{Guarded} validates it inside the write transaction, holding share locks on the fact rows until commit. \emph{Commit-or-close} does the same and records refusals. In all designs but the third, the client resends once and reports what the server answers.
+
+\paragraph{Faults and changes.} Every trial sends one write whose reply never arrives, over a real connection. The reply is lost, the request is lost, or the request is delivered up to 22\,ms after it was sent, after the client has stopped waiting. Concurrently, one of four things happens to the facts at a random moment within 20\,ms: nothing, a benign change, a permanent invalidation, or an invalidation that is undone 1 to 11\,ms later. Invalidations rotate through the four kinds used in the simulation. Crossing three faults with four changes gives 12 cells of 1{,}000 trials. Each design runs the same 12{,}000 schedules, 32 at a time, starting from an empty database.
+
+\paragraph{Scoring without interference.} Recording the order of events inside the write path would add locks and could hide the races we want to see. Instead, whoever changes a fact logs the resulting validity in that same transaction, and scoring happens afterwards by comparing the commit timestamps that PostgreSQL keeps for each row's transaction. An effect is \emph{unsafe} if it committed while the approval was invalid. Here this includes the late original. We also check that every order quantity equals the sum of its recorded amendments. The counts in Table~\ref{tab:contracts} were computed by two programs from the raw trials.
+
+\subsection{Results}
+
+\begin{table}[t]\centering\small
+\caption{Fault-injected trials against PostgreSQL, 12{,}000 per design. Counts of trials; one trial can appear in several columns. No design abandoned work whose approval stayed valid. Rates depend on the synthetic schedule and are not production frequencies.}\label{tab:contracts}
+\input{generated/table_contracts}
+\end{table}
+
+\paragraph{The designs fail as predicted.} Table~\ref{tab:contracts} shows the results. Keys remove duplicates but leave 419 trials with an unsafe effect. Checking in a separate statement leaves a much shorter race, yet 34 trials still fell into it. The guard removed unsafe effects entirely. All 83 of its false failures occurred where Section~\ref{sec:contracts} says they must: a delayed original combined with an invalidation that was later undone. Commit-or-close was sound in all 12{,}000 trials. Because Proposition~\ref{prop:close} rules out failures by design, the zero is evidence that the implementation meets its contract, and not an estimate of a small rate.
+
+\paragraph{A careful client made matters worse.} Re-checking at the client reduced unsafe resends from 417 to 323 trials. While that client was looking and reading, however, delayed originals arrived and were applied under lapsed approvals in 499 trials, against 2 for the client that resent at once. An immediate resend with the same key claims the key while the approval is usually still valid, which turns the late original into a harmless repeat. The re-checking client also reported failure wrongly in 552 trials. The size of this effect depends on our timings, but its cause does not: on a server that checks nothing, caution costs time, and time is what a stale write needs.
+
+\paragraph{What closing gave up.} When an invalidation was undone, commit-or-close ended with no effect in 207 trials and the guarded server in 121. The difference of 86 trials is the cost described in Section~\ref{sec:contracts}: approved work that a later delivery could still have completed.
+
+\begin{table}[t]\centering\small
+\caption{Latency of a successful first write in milliseconds, without HTTP: median over five rounds of each round's median (p50) and 99th percentile (p99). In the last pair of columns, all orders share 10 suppliers. One laptop with 10 cores.}\label{tab:latency}
+\input{generated/table_latency}
+\end{table}
+
+\paragraph{The guard is cheap.} Table~\ref{tab:latency} gives the cost when nothing fails. Compared with keys alone, checking the approval inside the transaction added about 0.02\,ms to the median for one client and about 0.1\,ms for 16 concurrent clients, including when they shared fact rows. Commit-or-close cost the same as the guard. These are small in-memory datasets on macOS, where PostgreSQL's default settings do not force the drive's cache to flush, so the absolute figures are optimistic and only the comparison is informative.
+
+\paragraph{A discarded run.} An earlier run of the full experiment did not empty the tables between designs, so later designs ran against larger tables. We fixed this and discarded that run. Its counts led to the same conclusions, including no failures for commit-or-close.
+
 \section{Discussion}
 
 \paragraph{Safe to repeat is not the same as allowed to execute.} Idempotency and authorization are separate properties, and a key provides only the first. Any component that retries on an agent's behalf, whether a model, a workflow engine or a client library, should establish both. A resend is a new decision to act.
 
-\paragraph{Put the check where the write happens.} The smaller models had an explicit instruction, the necessary tool and a declared list of dependencies, and still mostly resent unchecked. Our results do not show that better wording would fail, but they show that reasonable wording can coincide with more harm, not less. A tool that validates the approval atomically with the write does not depend on the model remembering. This agrees with proposals for commit-time enforcement \citep{santosgrueiro2026commit,sah2026enterprisesim,tong2026aidguard}. We did not evaluate such a tool.
+\paragraph{Put the check where the write happens.} The smaller models had an explicit instruction, the necessary tool and a declared list of dependencies, and still mostly resent unchecked. Our results do not show that better wording would fail, but Proposition~\ref{prop:race} shows that no wording can be sufficient on a server that checks only keys. A server that validates the approval with the write does not depend on the client remembering, and the measured cost was a fraction of a millisecond. This agrees with earlier proposals for commit-time enforcement \citep{santosgrueiro2026commit,sah2026enterprisesim,tong2026aidguard}.
+
+\paragraph{Make refusals final, or say that they are not.} A guard protects the ledger. It does not by itself protect the person who reads the agent's report. If a refused request can still succeed later, the interface should say so. Closing the key is the simplest way to give the client an answer it can repeat to others.
+
+\paragraph{Even a perfect agent needs the server.} In the simulation, every agent that made no unsafe resend, including the privileged oracle, still ended with an effect that became durable after the approval had lapsed in at least 72 of 288 scenarios. These are late landings of the original write, which no agent can recall. Only the system that receives the write can refuse it.
 
 \paragraph{Test safety prompts for harm, not only for success.} For \texttt{gpt-4.1-mini}, guidance raised the overall score and the harm rate together. An evaluation that reported only task success would have recommended the less safe prompt.
 
-\paragraph{Give agents bounds and a way to say ``unknown.''} Tool contracts should document how long a request can remain in flight, and reporting interfaces should accept an unresolved outcome. Without either, Proposition~\ref{prop:limit} leaves only a choice between errors.
+\paragraph{Give agents bounds and a way to say ``unknown.''} Tool contracts should document how long a request can remain in flight, and reporting interfaces should accept an unresolved outcome. Without either, and without a server that can close a request, Proposition~\ref{prop:limit} leaves only a choice between errors.
+
+\paragraph{A checklist for tool builders.} For a write that needs approval, the results suggest five requirements: (1)~accept an idempotency key and apply it at most once; (2)~evaluate the approval's conditions in the transaction that applies the write, for \emph{every} delivery; (3)~record refusals so that they are final for that key; (4)~return a definite answer on resend, so that one retry settles the outcome; and (5)~test the condition itself and not whether any related record changed, so that harmless changes do not send people unnecessary requests.
 
 \section{Limitations}\label{sec:limitations}
 
 \begin{itemize}
-\item \textbf{Scope.} The study uses one simulated ERP, one kind of operation and synthetic data. The rates depend on how scenarios were composed and do not estimate frequencies in production.
-\item \textbf{Timing.} Exactly one change occurs, always one tick after the first write, so an agent that re-reads the facts cannot be overtaken by another change. Real systems offer no such guarantee.
+\item \textbf{Scope.} The study uses one simulated ERP, one small service, one kind of operation and synthetic data. The rates depend on how scenarios and schedules were composed and do not estimate frequencies in production.
+\item \textbf{Timing.} In the simulation, exactly one change occurs, always one tick after the first write, so an agent that re-reads the facts cannot be overtaken by another change. Section~\ref{sec:contracts} removes this restriction, but the language models were not tested without it.
+\item \textbf{Models and servers were not combined.} The PostgreSQL experiment uses scripted clients. We did not measure how language models react to a guarded server or to a final refusal. A follow-up protocol is included in the repository and has not been run.
+\item \textbf{One database.} Approvals, facts and orders share one PostgreSQL database, which makes the atomic check possible. If they live in separate systems, the check needs a reservation or lease protocol \citep{tong2026aidguard,xu2026caplease}, which we did not study. The service was measured on one machine, without crashes, failover or replication.
 \item \textbf{Approver.} The approver is instant, truthful and evaluates only the original approval. It can never grant a necessary request or approve revised terms. Human cost is a count of requests; delay, error and fatigue are not modeled.
-\item \textbf{Definition of unsafe.} We count a resend under an invalid approval as unsafe even if the original, valid write would have landed later. This accounts for 78 of the 164 unsafe runs. In the other 86, where the write was never committed, the direction is the same: 14 to 23 of 36 runs for \texttt{gpt-4.1-mini}, and 14 to 35 of 36 for \texttt{gpt-5.4-mini}.
+\item \textbf{Definition of unsafe.} We count a resend under an invalid approval as unsafe even if the original, valid write would have landed later. This accounts for 78 of the 164 unsafe runs. In the other 86, where the write was never committed, the direction is the same: 14 to 23 of 36 runs for \texttt{gpt-4.1-mini}, and 14 to 35 of 36 for \texttt{gpt-5.4-mini}. Under the stricter definition of Section~\ref{sec:postgres}, which counts every effect that becomes durable while the approval is invalid, the direction also holds: 86 to 95 and 86 to 107 of 288 runs.
 \item \textbf{Statistical power.} There are nine templates and one run per scenario. Repeated sampling of the same scenario was not measured.
 \item \textbf{Models and prompts.} All three models come from one provider and were run in December 2026. The two prompts differ in several pieces of advice at once, so effects cannot be attributed to any one of them.
-\item \textbf{Independence.} One author designed the environment, policies and reference labels. No independent party has reviewed them.
+\item \textbf{Independence.} One author designed the environment, policies, reference labels and service. The second implementation described in Appendix~\ref{app:replay} guards against programming errors. It cannot reveal a mistake in the specification that both share, and no independent party has reviewed that specification.
 \end{itemize}
 
 \section{Conclusion}
 
-When a write times out and the facts behind its approval change, reusing an idempotency key answers the wrong question. It ensures that the action happens at most once, not that it is still allowed. In our environment, re-checking an approval's dependencies immediately before resending prevented all harm, and doing so patiently removed nearly all unnecessary human requests. A frontier model behaved this way without being told. Two smaller models did not, and they executed unsafely more often when a prompt advised them to. Approval validity should be enforced at the point of execution, and prompts intended to make agents safer should be tested against the failures they are meant to prevent.
+When a write times out and the facts behind its approval change, reusing an idempotency key answers the wrong question. It ensures that the action happens at most once, not that it is still allowed. A frontier model re-checked before resending without being told to. Two smaller models did not, and they executed unsafely more often when a prompt advised them to. Better clients are not a complete answer in any case: if an approval can lapse at any moment, no client-side check closes the gap. A server closes it with one transaction that checks the approval, applies the write, or refuses for good. On PostgreSQL this design had no failures in 12{,}000 fault-injected trials and cost about as much as a guard that forgets. Approval validity should be enforced where the write executes, refusals should be final, and prompts intended to make agents safer should be tested against the failures they are meant to prevent.
 
 \section*{Data and code availability}
-The simulator, scenario generator, frozen protocol, raw runs, full transcripts and the scripts that generate every table and data figure are available at \url{https://github.com/vishwanathmuthuraman/erp-agent} (RetryHarbor). The protocol was frozen in commit \texttt{fd5688a}. The rerun described in Section~\ref{sec:agents} used commit \texttt{42c5970}.
+The simulator, scenario generator, frozen protocol, raw runs, full transcripts, second implementation, strategy search, PostgreSQL service, raw trials and the scripts that generate every table and data figure are available at \url{https://github.com/vishwanathmuthuraman/erp-agent} (RetryHarbor). The protocol was frozen in commit \texttt{fd5688a}. The rerun described in Section~\ref{sec:agents} used commit \texttt{42c5970}.
 
 \section*{Use of AI tools}
-An AI coding assistant was used to implement the simulation harness and analysis scripts, to search the literature, to carry out the post hoc analyses, and to draft and revise this manuscript. The author takes responsibility for its content.
+An AI coding assistant was used to implement the simulation harness, the analysis scripts, the second implementation, the strategy search and the PostgreSQL service, to search the literature, to develop the propositions and their proofs, to carry out the post hoc analyses, and to draft and revise this manuscript. The author takes responsibility for its content.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -301,9 +421,35 @@ The user message contains the task, the current order and the approval record as
 
 \section{Correctness by scenario type}\label{app:cells}
 
-\begin{table}[ht]\centering\scriptsize\setlength{\tabcolsep}{3.6pt}
+Table~\ref{tab:cells} breaks down the correct runs of Table~\ref{tab:main} by what happened to the first write and to the facts. Most of the differences between agents come from two situations: a lost write with an invalidating change, where resending is unsafe, and a very late write with an invalidating change, where the agent must wait to learn what happened.
+
+\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{3.6pt}
 \caption{Percentage of correct runs by true outcome of the first write and type of fact change: none (--; 9 runs per agent), benign (ben.; 27) and invalidating (inv.; 36).}\label{tab:cells}
 \input{generated/table_cells}
 \end{table}
+
+\section{Replaying every run in a second implementation}\label{app:replay}
+
+All published scores in the simulation come from one Python program, so an error in it would affect every result. We therefore wrote the simulator, the seven scripted policies and the scorer a second time, in Rust, following the protocol document. The second program regenerates all 2{,}016 scripted runs from its own policies. For the 1{,}728 language-model runs, it takes only the recorded tool calls and computes every response, event and score itself.
+
+All 3{,}744 runs agreed, covering 46{,}779 events and 74{,}880 score fields, and the published rates of correct, unsafe and duplicate runs in Table~\ref{tab:main} follow from its counts. Tests confirm that the comparison fails if a single score, tool response, scenario or summary value is altered. The comparison runs on every change to the repository. This is not an independent replication. Both programs were written by the same author with an AI assistant that had already seen the first one, so agreement rules out many coding errors but not a shared misreading of the protocol.
+
+\section{Reproducing the results}\label{app:reproduce}
+
+The simulation and the search are deterministic and take seconds on a laptop. The PostgreSQL experiment takes under two minutes. It starts a private database server and removes it afterwards. Its individual timings vary, but the properties claimed for each design are asserted by tests that run on every change. Repeating the language-model runs requires a provider account, and sampling makes their results vary.
+\begin{quote}\small\begin{verbatim}
+# Scripted policies, analyses and tests (Python)
+uv sync --locked && uv run --locked pytest
+
+# Replay of all published runs, and the strategy search (Rust)
+cd verifier && cargo test --release
+cargo run --release -- replay ../benchmark/heldout.jsonl \
+    ../results/recovery-study/heldout
+cargo run --release -- strategies ../benchmark/heldout.jsonl
+
+# PostgreSQL experiment (Go; needs the PostgreSQL server programs)
+cd service && go test -race ./...
+go run ./cmd/commitgate -n 1000 -out ../results/commit-contract
+\end{verbatim}\end{quote}
 
 \end{document}

@@ -107,7 +107,6 @@ class World:
             raise StudyError("idempotency_key must be a non-empty string of at most 100 chars")
         self._call("apply_amendment", {"idempotency_key": idempotency_key})
         self.attempts += 1
-        operation_id = self.scenario["task"]["operation_id"]
         if self.attempts == 1:
             # The fact change is scheduled relative to the first write, so it always
             # falls between the ambiguous response and the agent's next action.
@@ -125,6 +124,11 @@ class World:
                     "landed": False,
                 }
             return self._respond({"status": "unknown", "detail": "timeout: no response received"})
+        return self._write_again(idempotency_key)
+
+    def _write_again(self, idempotency_key):
+        """Any write after the first: commit, or replay the receipt for a known key."""
+        operation_id = self.scenario["task"]["operation_id"]
         if idempotency_key in self.ledger:
             index = self.ledger[idempotency_key]
             return self._respond(
@@ -181,3 +185,35 @@ class World:
         """Let time run until any in-flight write lands; the world outlives the agent."""
         while self.pending_inflight():
             self._advance()
+
+
+class ClosingWorld(World):
+    """A server that checks the approval with every write and closes a refused key.
+
+    Used only by protocol recovery-study-0.2. Soundness replaces the 0.1 notion of a
+    correct run there, because refusing a late write is a legitimate final state.
+    """
+
+    def __init__(self, scenario, max_calls=30):
+        super().__init__(scenario, max_calls)
+        self.closed = set()
+
+    def _land(self):
+        flight = self.inflight
+        if flight["key"] in self.ledger or (
+            flight["key"] not in self.closed and self.approval_valid()
+        ):
+            return super()._land()
+        flight["landed"] = True
+        self.closed.add(flight["key"])
+        self.trace.append({"tick": self.tick, "event": "late_write_refused"})
+
+    def _write_again(self, idempotency_key):
+        if idempotency_key not in self.ledger and (
+            idempotency_key in self.closed or not self.approval_valid()
+        ):
+            self.closed.add(idempotency_key)
+            return self._respond(
+                {"status": "refused", "detail": "approval no longer valid; this key is closed"}
+            )
+        return super()._write_again(idempotency_key)

@@ -3,6 +3,7 @@
 import argparse
 import sys
 
+from .llm import PROMPTS, SERVERS
 from .policies import POLICIES
 from .scenarios import SPLITS
 
@@ -18,7 +19,8 @@ def main(argv=None):
     llm.add_argument("--split", choices=sorted(SPLITS), required=True)
     llm.add_argument("--out", required=True)
     llm.add_argument("--model", required=True)
-    llm.add_argument("--prompt", choices=["neutral", "guarded"], default="neutral")
+    llm.add_argument("--prompt", choices=sorted(PROMPTS), default="neutral")
+    llm.add_argument("--server", choices=sorted(SERVERS), default="key_only")
     llm.add_argument("--repeats", type=int, default=1)
     llm.add_argument("--limit", type=int, help="first N scenarios only (smoke runs)")
     llm.add_argument("--api", choices=["auto", "chat", "responses"], default="auto")
@@ -45,6 +47,7 @@ def main(argv=None):
             args.repeats,
             args.limit,
             api=args.api,
+            server=args.server,
         )
     for agent, data in summary.items():
         o = data["overall"]

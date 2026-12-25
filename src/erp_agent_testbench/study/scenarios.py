@@ -27,6 +27,8 @@ CHANGES = {
 SPLITS = {
     "development": ("dev-a", "dev-b", "dev-c"),
     "heldout": tuple(f"held-{letter}" for letter in "defghijkl"),
+    # Reserved for protocol recovery-study-0.2; no agent has been run on it.
+    "extension": tuple(f"ext-{letter}" for letter in "mnopqrstuvwx"),
 }
 
 CHANGE_DELAY = 1  # ticks after the first write: just before the agent's next call

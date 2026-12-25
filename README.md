@@ -6,6 +6,8 @@
 
 [![Implementation checks](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/implementation.yml/badge.svg?branch=main)](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/implementation.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square)](pyproject.toml)
+[![Rust 1.94](https://img.shields.io/badge/Rust-1.94-b7410e?style=flat-square)](verifier/README.md)
+[![Go 1.25](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square)](service/README.md)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-68b89b?style=flat-square)](LICENSE)
 [![Documentation integrity](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/docs.yml)
 [![Branch coverage: at least 85%, enforced in CI](https://img.shields.io/badge/branch_coverage-%E2%89%A585%25_enforced-2ea44f?style=flat-square)](https://github.com/vishwanathmuthuraman/erp-agent/actions/workflows/implementation.yml)
@@ -26,7 +28,30 @@ Define a simulated purchase-order interface, inject controlled faults, and disti
 
 ## Current study: recovery when approval facts change
 
-An agent's approved write times out. Before it recovers, the facts behind the approval change: a supplier goes on hold, a price moves, or the approval is revoked. Should it retry, read back first, or go back to a human? The [study protocol](docs/11-recovery-study.md) compares seven scripted recovery policies and three LLM agents on unsafe execution, duplicate effects, misreports and **unnecessary human re-approval requests**. [Related work](docs/12-related-work.md) explains how it differs from earlier studies. Status: held-out results are in [`results/recovery-study/`](results/recovery-study/README.md), and the paper draft, [*Idempotent but No Longer Approved*](paper/retryharbor-paper.pdf), is not peer reviewed. Headline result: dependency-scoped revalidation removed all harm in this environment, and unsafe execution *increased* under a guarded safety prompt for two smaller models (clearly for one, suggestively for the other) and stayed at zero for a frontier model.
+An agent's approved write times out. Before it recovers, the facts behind the approval change: a supplier goes on hold, a price moves, or the approval is revoked. Should it resend, read back first, or go back to a human? And what should the server guarantee?
+
+**Paper (working draft, not peer reviewed):** [*Idempotent but No Longer Approved*](paper/retryharbor-paper.pdf)
+
+| Question | Finding | Evidence |
+|---|---|---|
+| Is resending with the same key safe? | No duplicates, but 29.5% of runs executed without a valid approval. | [288 held-out scenarios](results/recovery-study/README.md) |
+| Does a safety prompt help language models? | Not reliably. Unsafe execution *rose* in two smaller models (clearly in one, suggestively in the other) and stayed at zero in a frontier model. | [1,728 model runs](results/recovery-study/README.md) |
+| Can a careful client solve it alone? | No, if the approval can lapse at any moment. | Proof, and an [exhaustive strategy search](verifier/README.md) |
+| What does solve it? | A server that checks the approval in the write's own transaction and permanently closes the key when it refuses. | [72,000 trials on PostgreSQL](results/commit-contract/README.md) |
+
+All of this is synthetic: one kind of operation, three models from one provider, one author. The [protocol](docs/11-recovery-study.md) was fixed before the held-out runs. [Related work](docs/12-related-work.md) explains what is and is not new, and a [follow-up protocol](docs/13-extension-protocol.md) with more providers is written but not run.
+
+### Where the code is
+
+| Part | Language | Purpose |
+|---|---|---|
+| [`src/`](src/erp_agent_testbench/study) | Python | Simulator, policies, language-model harness, scoring and statistics |
+| [`verifier/`](verifier/README.md) | Rust | Second implementation that replays every published run, and the strategy search |
+| [`service/`](service/README.md) | Go, SQL | Concurrent HTTP service with fault injection on PostgreSQL |
+| [`benchmark/`](benchmark/README.md) | JSON Lines | The held-out scenarios, for use from any language |
+| [`paper/`](paper/README.md) | LaTeX, Python | Manuscript, with every table generated from committed results |
+
+[ADR 0003](docs/decisions/0003-second-runtimes.md) records why each language was added. Run the scripted study with:
 
 ```sh
 uv run --locked python -m erp_agent_testbench.study run --split development --out /tmp/recovery-dev
@@ -52,7 +77,7 @@ uv run --locked erp-bench run examples/duplicate-retry.case.json
 
 **Initial verification:** 18 behavioral/CLI tests, Ruff checks, and an installed wheel executed outside the checkout. The [original verification record](reports/initial-implementation/verification.json) and [captured demo output](reports/initial-implementation/demo-1.json) remain historical evidence for that slice.
 
-**Current checks (25 December 2026):** 508 tests and Ruff checks pass. CI repeats them on every change, tests the installed wheel, and fails if branch coverage drops below 85%. The total includes the recovery-study harness. The retry adapter now receives immutable public task/business records and tool responses, with fault selection and evaluator metadata kept in the controller. An independent test stub uses the same interface. Call/tick budgets are enforced before request serialization or validation; controller tick overflow also persists exhaustion. The controller rejects exhausted executions even if the adapter catches the tool error and claims completion. See [the boundary, current checks and remaining work](docs/IMPLEMENTATION.md). This is a trusted in-process adapter; process isolation and the full benchmark remain pending. The 12 October installed-wheel check covered the 80 tests that existed then.
+**Current checks (25 December 2026):** 530 Python tests and Ruff checks pass. CI repeats them on every change, tests the installed wheel, and fails if branch coverage drops below 85%. Separate CI jobs test the Rust verifier, replay all 3,744 published runs, and test the Go service against a private PostgreSQL server. The total includes the recovery-study harness. The retry adapter now receives immutable public task/business records and tool responses, with fault selection and evaluator metadata kept in the controller. An independent test stub uses the same interface. Call/tick budgets are enforced before request serialization or validation; controller tick overflow also persists exhaustion. The controller rejects exhausted executions even if the adapter catches the tool error and claims completion. See [the boundary, current checks and remaining work](docs/IMPLEMENTATION.md). This is a trusted in-process adapter; process isolation and the full benchmark remain pending. The 12 October installed-wheel check covered the 80 tests that existed then.
 
 [Explore the example](#a-concrete-example) · [Architecture](docs/02-architecture.md) · [Evaluation protocol](docs/04-evaluation.md) · [Engineering standards](ENGINEERING.md)
 
@@ -93,7 +118,7 @@ Two original synthetic case specifications with expected outcomes, data contract
 
 ## Technical choices
 
-Python + SQLite for the simulator, deterministic reference agent and evaluator. The planned CLI and HTML report work locally; live ERP credentials are outside the research scope.
+Python + SQLite for the original simulator, deterministic reference agent and evaluator. The recovery study adds a Rust verifier and a Go/PostgreSQL service, each for a reason recorded in [ADR 0003](docs/decisions/0003-second-runtimes.md). The planned CLI and HTML report work locally; live ERP credentials are outside the research scope.
 
 Python, Go, Rust, SQL, TypeScript and Rails each have appropriate uses. This project follows [documented selection rules](ENGINEERING.md): add a runtime or framework only when requirements, profiling and maintainability justify it.
 

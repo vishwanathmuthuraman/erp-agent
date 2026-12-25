@@ -1,0 +1,74 @@
+[
+  {
+    "contract": "plain",
+    "strategy": "resend",
+    "trials": 12000,
+    "duplicate": 8000,
+    "unsafe_recovery": 611,
+    "unsafe_original": 877,
+    "false_success": 8000,
+    "false_failure": 0,
+    "abandoned": 0,
+    "sound": 3810
+  },
+  {
+    "contract": "key_only",
+    "strategy": "resend",
+    "trials": 12000,
+    "duplicate": 0,
+    "unsafe_recovery": 417,
+    "unsafe_original": 2,
+    "false_success": 0,
+    "false_failure": 0,
+    "abandoned": 0,
+    "sound": 11581
+  },
+  {
+    "contract": "key_only",
+    "strategy": "recheck",
+    "trials": 12000,
+    "duplicate": 0,
+    "unsafe_recovery": 323,
+    "unsafe_original": 499,
+    "false_success": 0,
+    "false_failure": 552,
+    "abandoned": 0,
+    "sound": 11025
+  },
+  {
+    "contract": "check_first",
+    "strategy": "resend",
+    "trials": 12000,
+    "duplicate": 0,
+    "unsafe_recovery": 29,
+    "unsafe_original": 5,
+    "false_success": 0,
+    "false_failure": 81,
+    "abandoned": 0,
+    "sound": 11885
+  },
+  {
+    "contract": "guarded",
+    "strategy": "resend",
+    "trials": 12000,
+    "duplicate": 0,
+    "unsafe_recovery": 0,
+    "unsafe_original": 0,
+    "false_success": 0,
+    "false_failure": 83,
+    "abandoned": 0,
+    "sound": 11917
+  },
+  {
+    "contract": "commit_or_close",
+    "strategy": "resend",
+    "trials": 12000,
+    "duplicate": 0,
+    "unsafe_recovery": 0,
+    "unsafe_original": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "abandoned": 0,
+    "sound": 12000
+  }
+]

@@ -1,0 +1,677 @@
+[
+  {
+    "contract": "check_first",
+    "workload": "1 client",
+    "round": 0,
+    "writes": 2000,
+    "p50_ms": 0.107,
+    "p99_ms": 0.157,
+    "writes_per_second": 9088.969091769948
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "1 client",
+    "round": 0,
+    "writes": 2000,
+    "p50_ms": 0.11,
+    "p99_ms": 0.157,
+    "writes_per_second": 8905.177130696538
+  },
+  {
+    "contract": "guarded",
+    "workload": "1 client",
+    "round": 0,
+    "writes": 2000,
+    "p50_ms": 0.107,
+    "p99_ms": 0.162,
+    "writes_per_second": 9168.264572938202
+  },
+  {
+    "contract": "plain",
+    "workload": "1 client",
+    "round": 0,
+    "writes": 2000,
+    "p50_ms": 0.065,
+    "p99_ms": 0.089,
+    "writes_per_second": 14935.199938604379
+  },
+  {
+    "contract": "key_only",
+    "workload": "1 client",
+    "round": 0,
+    "writes": 2000,
+    "p50_ms": 0.085,
+    "p99_ms": 0.113,
+    "writes_per_second": 11577.105694633576
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.513,
+    "p99_ms": 0.835,
+    "writes_per_second": 30242.845322495054
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.46,
+    "p99_ms": 1.013,
+    "writes_per_second": 32216.884063515587
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.495,
+    "p99_ms": 0.796,
+    "writes_per_second": 31523.951512190557
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.409,
+    "p99_ms": 1.27,
+    "writes_per_second": 36707.02794041693
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.335,
+    "p99_ms": 0.618,
+    "writes_per_second": 45707.65810386065
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.464,
+    "p99_ms": 1.094,
+    "writes_per_second": 31088.707051645848
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.46,
+    "p99_ms": 1.445,
+    "writes_per_second": 30592.012768861394
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.353,
+    "p99_ms": 0.606,
+    "writes_per_second": 42978.085876930905
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.485,
+    "p99_ms": 1.105,
+    "writes_per_second": 30896.485669582366
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 0,
+    "writes": 8000,
+    "p50_ms": 0.381,
+    "p99_ms": 0.816,
+    "writes_per_second": 39320.09809656713
+  },
+  {
+    "contract": "key_only",
+    "workload": "1 client",
+    "round": 1,
+    "writes": 2000,
+    "p50_ms": 0.089,
+    "p99_ms": 0.14,
+    "writes_per_second": 10896.416415444792
+  },
+  {
+    "contract": "guarded",
+    "workload": "1 client",
+    "round": 1,
+    "writes": 2000,
+    "p50_ms": 0.114,
+    "p99_ms": 0.178,
+    "writes_per_second": 8407.291223313418
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "1 client",
+    "round": 1,
+    "writes": 2000,
+    "p50_ms": 0.113,
+    "p99_ms": 0.161,
+    "writes_per_second": 8650.511248675002
+  },
+  {
+    "contract": "check_first",
+    "workload": "1 client",
+    "round": 1,
+    "writes": 2000,
+    "p50_ms": 0.11,
+    "p99_ms": 0.168,
+    "writes_per_second": 8887.002869391052
+  },
+  {
+    "contract": "plain",
+    "workload": "1 client",
+    "round": 1,
+    "writes": 2000,
+    "p50_ms": 0.07,
+    "p99_ms": 0.106,
+    "writes_per_second": 13763.519853939324
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.497,
+    "p99_ms": 0.993,
+    "writes_per_second": 28403.534871041065
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.481,
+    "p99_ms": 1.398,
+    "writes_per_second": 29943.196782549607
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.404,
+    "p99_ms": 0.892,
+    "writes_per_second": 37151.93282930544
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.51,
+    "p99_ms": 1.021,
+    "writes_per_second": 29886.087235904677
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.35,
+    "p99_ms": 0.602,
+    "writes_per_second": 43957.150855067965
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.532,
+    "p99_ms": 0.852,
+    "writes_per_second": 29000.546025905645
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.511,
+    "p99_ms": 0.991,
+    "writes_per_second": 29776.490257227302
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.351,
+    "p99_ms": 0.681,
+    "writes_per_second": 42765.59774946042
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.432,
+    "p99_ms": 1.161,
+    "writes_per_second": 34732.78089716501
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 1,
+    "writes": 8000,
+    "p50_ms": 0.508,
+    "p99_ms": 1.104,
+    "writes_per_second": 29128.06951687594
+  },
+  {
+    "contract": "plain",
+    "workload": "1 client",
+    "round": 2,
+    "writes": 2000,
+    "p50_ms": 0.07,
+    "p99_ms": 0.095,
+    "writes_per_second": 13900.327700225533
+  },
+  {
+    "contract": "check_first",
+    "workload": "1 client",
+    "round": 2,
+    "writes": 2000,
+    "p50_ms": 0.111,
+    "p99_ms": 0.159,
+    "writes_per_second": 8784.279519850228
+  },
+  {
+    "contract": "guarded",
+    "workload": "1 client",
+    "round": 2,
+    "writes": 2000,
+    "p50_ms": 0.114,
+    "p99_ms": 0.17,
+    "writes_per_second": 8513.417222162883
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "1 client",
+    "round": 2,
+    "writes": 2000,
+    "p50_ms": 0.113,
+    "p99_ms": 0.189,
+    "writes_per_second": 8525.44292905028
+  },
+  {
+    "contract": "key_only",
+    "workload": "1 client",
+    "round": 2,
+    "writes": 2000,
+    "p50_ms": 0.089,
+    "p99_ms": 0.138,
+    "writes_per_second": 10911.12182595398
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.501,
+    "p99_ms": 0.874,
+    "writes_per_second": 30865.68603809983
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.385,
+    "p99_ms": 0.771,
+    "writes_per_second": 39331.78560790377
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.353,
+    "p99_ms": 0.611,
+    "writes_per_second": 43669.35392768419
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.528,
+    "p99_ms": 0.841,
+    "writes_per_second": 28924.85413286451
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.526,
+    "p99_ms": 1.322,
+    "writes_per_second": 28727.51036776747
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.481,
+    "p99_ms": 0.998,
+    "writes_per_second": 30911.448279364657
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.347,
+    "p99_ms": 0.597,
+    "writes_per_second": 44650.923960174165
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.425,
+    "p99_ms": 0.874,
+    "writes_per_second": 36237.764981125765
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.471,
+    "p99_ms": 1.152,
+    "writes_per_second": 30442.481429525047
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 2,
+    "writes": 8000,
+    "p50_ms": 0.501,
+    "p99_ms": 0.976,
+    "writes_per_second": 30312.948033660636
+  },
+  {
+    "contract": "check_first",
+    "workload": "1 client",
+    "round": 3,
+    "writes": 2000,
+    "p50_ms": 0.112,
+    "p99_ms": 0.169,
+    "writes_per_second": 8696.70144984884
+  },
+  {
+    "contract": "key_only",
+    "workload": "1 client",
+    "round": 3,
+    "writes": 2000,
+    "p50_ms": 0.09,
+    "p99_ms": 0.124,
+    "writes_per_second": 10873.864530677212
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "1 client",
+    "round": 3,
+    "writes": 2000,
+    "p50_ms": 0.115,
+    "p99_ms": 0.166,
+    "writes_per_second": 8517.938968992841
+  },
+  {
+    "contract": "plain",
+    "workload": "1 client",
+    "round": 3,
+    "writes": 2000,
+    "p50_ms": 0.07,
+    "p99_ms": 0.105,
+    "writes_per_second": 13903.939420535946
+  },
+  {
+    "contract": "guarded",
+    "workload": "1 client",
+    "round": 3,
+    "writes": 2000,
+    "p50_ms": 0.113,
+    "p99_ms": 0.159,
+    "writes_per_second": 8635.904853918271
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.508,
+    "p99_ms": 0.936,
+    "writes_per_second": 30285.12021063301
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.509,
+    "p99_ms": 1.419,
+    "writes_per_second": 28855.292511510557
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.408,
+    "p99_ms": 0.949,
+    "writes_per_second": 36059.00594768062
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.34,
+    "p99_ms": 0.587,
+    "writes_per_second": 45043.21668609747
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.486,
+    "p99_ms": 0.881,
+    "writes_per_second": 31474.393367951885
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.389,
+    "p99_ms": 0.857,
+    "writes_per_second": 37371.877292355915
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.465,
+    "p99_ms": 0.982,
+    "writes_per_second": 31561.100728736346
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.333,
+    "p99_ms": 0.58,
+    "writes_per_second": 46062.662102424954
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.516,
+    "p99_ms": 0.881,
+    "writes_per_second": 29358.51634447689
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 3,
+    "writes": 8000,
+    "p50_ms": 0.481,
+    "p99_ms": 1.026,
+    "writes_per_second": 30973.616971185013
+  },
+  {
+    "contract": "guarded",
+    "workload": "1 client",
+    "round": 4,
+    "writes": 2000,
+    "p50_ms": 0.115,
+    "p99_ms": 0.171,
+    "writes_per_second": 8521.383690183247
+  },
+  {
+    "contract": "key_only",
+    "workload": "1 client",
+    "round": 4,
+    "writes": 2000,
+    "p50_ms": 0.09,
+    "p99_ms": 0.142,
+    "writes_per_second": 10537.884334358492
+  },
+  {
+    "contract": "check_first",
+    "workload": "1 client",
+    "round": 4,
+    "writes": 2000,
+    "p50_ms": 0.112,
+    "p99_ms": 0.163,
+    "writes_per_second": 8720.161857017067
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "1 client",
+    "round": 4,
+    "writes": 2000,
+    "p50_ms": 0.114,
+    "p99_ms": 0.162,
+    "writes_per_second": 8594.395546535488
+  },
+  {
+    "contract": "plain",
+    "workload": "1 client",
+    "round": 4,
+    "writes": 2000,
+    "p50_ms": 0.071,
+    "p99_ms": 0.11,
+    "writes_per_second": 13690.272975486712
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.535,
+    "p99_ms": 0.836,
+    "writes_per_second": 28704.957884444604
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.342,
+    "p99_ms": 0.626,
+    "writes_per_second": 44994.3228131976
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.53,
+    "p99_ms": 0.996,
+    "writes_per_second": 28559.490602358605
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.44,
+    "p99_ms": 0.766,
+    "writes_per_second": 35065.57262080089
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.553,
+    "p99_ms": 1.415,
+    "writes_per_second": 27499.949511811443
+  },
+  {
+    "contract": "key_only",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.501,
+    "p99_ms": 1.065,
+    "writes_per_second": 30083.580723465817
+  },
+  {
+    "contract": "plain",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.346,
+    "p99_ms": 0.829,
+    "writes_per_second": 43345.671642645015
+  },
+  {
+    "contract": "guarded",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.514,
+    "p99_ms": 1.177,
+    "writes_per_second": 28995.51385034147
+  },
+  {
+    "contract": "commit_or_close",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.516,
+    "p99_ms": 1.256,
+    "writes_per_second": 29141.159895096487
+  },
+  {
+    "contract": "check_first",
+    "workload": "16 clients, 10 shared suppliers",
+    "round": 4,
+    "writes": 8000,
+    "p50_ms": 0.564,
+    "p99_ms": 1.379,
+    "writes_per_second": 27634.062231466003
+  }
+]
